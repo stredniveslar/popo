@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sůšovo popo #2</title>
+<style>
+  :root { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    font-family: Impact, "Arial Black", "Haettenschweiler", sans-serif;
+    color: #111;
+    background: linear-gradient(120deg, #ff0080, #ffee00, #00e5ff, #7cff00, #b300ff, #ff6a00, #ff0080);
+    background-size: 400% 400%;
+    animation: bg 6s linear infinite;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    padding: calc(3rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px));
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: -1;
+    background: repeating-conic-gradient(rgba(255,255,255,.18) 0 10deg, transparent 10deg 20deg);
+    animation: spin 40s linear infinite;
+  }
+  .ticker {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: #111; color: #ffee00;
+    border-bottom: 5px solid #ff0080;
+    font-size: 1.2rem; letter-spacing: .08em;
+    white-space: nowrap; overflow: hidden;
+    padding: calc(.35rem + env(safe-area-inset-top, 0px)) 0 .35rem; z-index: 5;
+    overflow: hidden;
+  }
+  .ticker span { display: inline-block; padding-left: 100%; animation: tick 14s linear infinite; }
+  h1 {
+    font-weight: 400;
+    font-size: clamp(2.6rem, 11vw, 5.5rem);
+    line-height: .95;
+    text-transform: uppercase;
+    margin: 0;
+    text-align: center;
+    color: #fff;
+    -webkit-text-stroke: 3px #111;
+    paint-order: stroke fill;
+    text-shadow: 4px 4px 0 #ff0080, 8px 8px 0 #00e5ff, 12px 12px 0 #ffee00, 16px 16px 0 #111;
+    transform: rotate(-3deg);
+    animation: wobble 1.6s ease-in-out infinite;
+  }
+  .stage {
+    position: relative;
+    width: clamp(260px, min(100vw - 3.4rem, 100dvh - 22rem), 440px);
+    container-type: inline-size;
+    aspect-ratio: 1;
+    background: #fff;
+    border: 6px solid #111;
+    box-shadow: 6px 6px 0 #111, 12px 12px 0 #ff0080;
+    transform: rotate(1deg);
+    margin: 0 12px 12px 0;
+  }
+  .grid, .reveal { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    gap: 2px;
+    padding: 2px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: opacity .6s ease;
+  }
+  .cell {
+    --h: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(1rem, 4.8vw, 1.6rem);
+    font-size: clamp(1rem, 6.2cqw, 1.7rem);
+    background: hsl(var(--h) 100% 62%);
+    color: #111;
+    border: 2px solid #111;
+    cursor: pointer;
+    transition: transform .1s;
+  }
+  .cell:nth-child(3n) { transform: rotate(-3deg); }
+  .cell:nth-child(3n+1) { transform: rotate(2deg); }
+  @media (hover: hover) { .cell:hover { transform: scale(1.25) rotate(6deg); z-index: 2; } }
+  .cell.sel { background: #111; color: #ffee00; transform: scale(1.18); z-index: 2; }
+  .cell.anchor { background: #111; color: #00e5ff; outline: 4px solid #ff0080; outline-offset: -4px; animation: pump .4s infinite alternate; }
+  .cell.found {
+    background: #111; color: #fff;
+    animation: flash .7s linear infinite;
+  }
+  .done .grid { opacity: 0; pointer-events: none; }
+  .reveal {
+    opacity: 0;
+    transition: opacity .6s ease .3s;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1rem; padding: .6rem;
+    background: repeating-linear-gradient(45deg, #ffee00 0 18px, #ff0080 18px 36px);
+    pointer-events: none;
+  }
+  .done .reveal { opacity: 1; pointer-events: auto; }
+  .reveal img { max-width: 100%; min-height: 0; flex: 0 1 auto; display: block; border: 5px solid #111; box-shadow: 6px 6px 0 #111; }
+  .reveal p { background: #fff; border: 3px solid #111; padding: .3rem .6rem; font-size: 1rem; text-align: center; margin: 0; }
+  .reveal .caption {
+    font-size: clamp(1.4rem, 6vw, 2.1rem);
+    text-transform: uppercase;
+    background: #111; color: #ffee00;
+    border-color: #ff0080;
+    animation: wobble 1s ease-in-out infinite;
+  }
+  .words {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: .6rem .7rem;
+    max-width: min(100vw - 2.4rem, 440px);
+    margin-top: .6rem;
+    transition: opacity .5s ease;
+  }
+  .words li {
+    font-size: 1.15rem; text-transform: uppercase;
+    background: #fff; color: #111;
+    border: 3px solid #111; box-shadow: 3px 3px 0 #111;
+    padding: .1rem .6rem;
+  }
+  .words li:nth-child(5n+1) { background: #ffee00; transform: rotate(-4deg); }
+  .words li:nth-child(5n+2) { background: #00e5ff; transform: rotate(3deg); }
+  .words li:nth-child(5n+3) { background: #7cff00; transform: rotate(-2deg); }
+  .words li:nth-child(5n+4) { background: #ff9ad5; transform: rotate(5deg); }
+  .words li:nth-child(5n) { background: #ffb347; transform: rotate(-5deg); }
+  .words li.found { background: #111; color: #777; text-decoration: line-through 4px #ff0080; }
+  .words.hide { opacity: 0; }
+  .confetti { position: fixed; top: -3rem; z-index: 10; pointer-events: none; animation: fall linear forwards; }
+  @media (max-width: 480px) {
+    h1 { -webkit-text-stroke: 2px #111; text-shadow: 2px 2px 0 #ff0080, 4px 4px 0 #00e5ff, 6px 6px 0 #ffee00, 8px 8px 0 #111; }
+    .ticker { font-size: 1rem; }
+    .words li { font-size: 1rem; padding: .05rem .5rem; }
+    .stage { border-width: 4px; }
+  }
+  @media (max-height: 640px) { h1 { font-size: 2.2rem; } body { gap: .8rem; } }
+  @keyframes bg { to { background-position: 400% 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes tick { to { transform: translateX(-100%); } }
+  @keyframes wobble { 50% { transform: rotate(3deg) scale(1.05); } }
+  @keyframes pump { to { transform: scale(1.25); } }
+  @keyframes flash {
+    0% { background: #ff0080; } 20% { background: #ffee00; color: #111; } 40% { background: #00e5ff; color: #111; }
+    60% { background: #7cff00; color: #111; } 80% { background: #b300ff; } 100% { background: #ff0080; }
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+  <div class="ticker"><span>★ NAJDI SLOVA ★ HLEDEJ HLEDEJ HLEDEJ ★ NEPŘESTÁVEJ ★</span></div>
+  <h1>Sůšovo popo #2</h1>
+
+  <div class="stage" id="stage">
+    <div class="grid" id="grid" role="group" aria-label="Osmisměrka: najdi všechna slova"></div>
+    <div class="reveal" id="reveal"></div>
+  </div>
+
+  <ul class="words" id="words"></ul>
+
+<script>
+  const GIF_SRC = "./gfx/dumb-and-dumber-toilet.gif";
+  const CAPTION = decodeURI('%C5%A0IKULA%20JSI!.%20Po%C5%A1li%20St%C5%99edn%C3%ADmu%20Vesla%C5%99ovi%20na%20email%20odkaz%20na%20nejdra%C5%BE%C5%A1%C3%AD%20z%C3%A1chodovou%20m%C3%ADsu,%20kterou%20jsi%20schopen%20naj%C3%ADt.%20Mus%C3%AD%20b%C3%BDt%20v%20tureck%C3%A9m%20eshopu%20a%20skladem.');
+
+  const WORDS = ["kaktus", "hovnocuc", "kabinka", "splachuj", "potopa", "bidet", "prd"];
+  const SIZE = 10;
+
+  function uniqueLetters(words) {
+    return [...new Set(words.join(""))].join("").toUpperCase();
+  }
+  const FILL = uniqueLetters(WORDS); // "ABCDEFGHIJKLMNOPRSTUVYZ";
+  const DIRS = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+
+  const plain = w => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  const rnd = n => Math.floor(Math.random() * n);
+
+  // --- build the grid ---
+  function build() {
+    const items = WORDS.map(plain).sort((a, b) => b.length - a.length);
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const g = Array.from({ length: SIZE }, () => Array(SIZE).fill(""));
+      let ok = true;
+      for (const w of items) {
+        let placed = false;
+        for (let t = 0; t < 300 && !placed; t++) {
+          const [dr, dc] = DIRS[rnd(8)];
+          const r = rnd(SIZE), c = rnd(SIZE);
+          const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
+          if (er < 0 || er >= SIZE || ec < 0 || ec >= SIZE) continue;
+          let fits = true;
+          for (let i = 0; i < w.length; i++) {
+            const ch = g[r + dr * i][c + dc * i];
+            if (ch && ch !== w[i]) { fits = false; break; }
+          }
+          if (!fits) continue;
+          for (let i = 0; i < w.length; i++) g[r + dr * i][c + dc * i] = w[i];
+          placed = true;
+        }
+        if (!placed) { ok = false; break; }
+      }
+      if (ok) {
+        for (let r = 0; r < SIZE; r++)
+          for (let c = 0; c < SIZE; c++)
+            if (!g[r][c]) g[r][c] = FILL[rnd(FILL.length)];
+        return g;
+      }
+    }
+    return null;
+  }
+
+  const letters = build();
+  const gridEl = document.getElementById("grid");
+  const stage = document.getElementById("stage");
+  const wordsEl = document.getElementById("words");
+
+  const cells = [];
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const el = document.createElement("div");
+      el.className = "cell";
+      el.textContent = letters[r][c];
+      el.dataset.r = r;
+      el.dataset.c = c;
+      el.style.setProperty("--h", (r * 37 + c * 53) % 360);
+      gridEl.appendChild(el);
+      cells.push(el);
+    }
+  }
+  const cellAt = (r, c) => cells[r * SIZE + c];
+
+  const wordItems = WORDS.map(w => {
+    const li = document.createElement("li");
+    li.textContent = w;
+    wordsEl.appendChild(li);
+    return { key: plain(w), li, found: false };
+  });
+
+  // --- selection ---
+  let start = null;      // {r, c} where the current drag began
+  let anchor = null;     // {r, c} for tap-tap selection
+  let line = [];         // currently highlighted cells
+
+  function lineBetween(a, b) {
+    const dr = b.r - a.r, dc = b.c - a.c;
+    if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) return null;
+    const n = Math.max(Math.abs(dr), Math.abs(dc));
+    const sr = Math.sign(dr), sc = Math.sign(dc);
+    const out = [];
+    for (let i = 0; i <= n; i++) out.push(cellAt(a.r + sr * i, a.c + sc * i));
+    return out;
+  }
+
+  function show(l) {
+    line.forEach(el => el.classList.remove("sel"));
+    line = l || [];
+    line.forEach(el => el.classList.add("sel"));
+  }
+
+  function clearAnchor() {
+    if (anchor) cellAt(anchor.r, anchor.c).classList.remove("anchor");
+    anchor = null;
+  }
+
+  function posOf(el) { return { r: +el.dataset.r, c: +el.dataset.c }; }
+
+  function cellFromEvent(e) {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    return el && el.classList && el.classList.contains("cell") ? el : null;
+  }
+
+  function check(l) {
+    if (l.length < 2) return false;
+    const s = l.map(el => el.textContent).join("");
+    const rs = [...s].reverse().join("");
+    const hit = wordItems.find(w => !w.found && (w.key === s || w.key === rs));
+    if (!hit) return false;
+    hit.found = true;
+    if (navigator.vibrate) navigator.vibrate(40);
+    hit.li.classList.add("found");
+    l.forEach(el => el.classList.add("found"));
+    if (wordItems.every(w => w.found)) setTimeout(finish, 900);
+    return true;
+  }
+
+  gridEl.addEventListener("pointerdown", e => {
+    const el = cellFromEvent(e);
+    if (!el) return;
+    gridEl.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    const p = posOf(el);
+    // second tap of a tap-tap selection
+    if (anchor && (anchor.r !== p.r || anchor.c !== p.c)) {
+      const l = lineBetween(anchor, p);
+      const a = anchor;
+      clearAnchor();
+      if (l) { show(l); check(l); setTimeout(() => show([]), 250); start = null; return; }
+      start = p; show([el]); return;
+    }
+    start = p;
+    show([el]);
+  });
+
+  gridEl.addEventListener("pointermove", e => {
+    if (!start) return;
+    const el = cellFromEvent(e);
+    if (!el) return;
+    const l = lineBetween(start, posOf(el));
+    if (l) show(l);
+  });
+
+  function end(e) {
+    if (!start) return;
+    const el = cellFromEvent(e);
+    const p = el ? posOf(el) : null;
+    if (line.length <= 1 || (p && p.r === start.r && p.c === start.c)) {
+      // a plain tap: set or release the anchor
+      const same = anchor && anchor.r === start.r && anchor.c === start.c;
+      clearAnchor();
+      if (!same) { anchor = start; cellAt(start.r, start.c).classList.add("anchor"); }
+      show([]);
+    } else {
+      check(line);
+      show([]);
+      clearAnchor();
+    }
+    start = null;
+  }
+  gridEl.addEventListener("pointerup", end);
+  gridEl.addEventListener("pointercancel", () => { start = null; show([]); });
+
+  // --- reveal ---
+  function finish() {
+    const reveal = document.getElementById("reveal");
+    if (GIF_SRC) {
+      const img = new Image();
+      img.alt = "Sůšovo popo #2";
+      img.src = GIF_SRC;
+      reveal.appendChild(img);
+    } else {
+      reveal.innerHTML = "<p>Tady bude tvůj GIF.<br>Nastav GIF_SRC v kódu.</p>";
+    }
+    if (CAPTION) {
+      const cap = document.createElement("p");
+      cap.className = "caption";
+      cap.textContent = CAPTION;
+      reveal.appendChild(cap);
+    }
+    wordsEl.classList.add("hide");
+    const em = ["🎉", "⭐", "🔥", "💥", "🌈", "✨", "🌵", "💩"];
+    for (let i = 0, n = matchMedia("(max-width: 600px)").matches ? 40 : 70; i < n; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.textContent = em[rnd(em.length)];
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.fontSize = 1.2 + Math.random() * 1.8 + "rem";
+      c.style.animationDuration = 2.5 + Math.random() * 3 + "s";
+      c.style.animationDelay = Math.random() * 1.5 + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 9000);
+    }
+    stage.classList.add("done");
+  }
+</script>
+</body>
+</html>
