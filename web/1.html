@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sůšovo popo #1</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --ink: #1c1c1c;
+    --muted: #9a9a94;
+    --accent: #e0457b;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151514; --ink: #f1f0ea; --muted: #6f6f6a; --accent: #ff6b9d; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1.5rem;
+  }
+  h1 {
+    font-weight: 400;
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-align: center;
+  }
+  .stage {
+    position: relative;
+    width: min(88vw, 420px);
+    aspect-ratio: 1;
+  }
+  svg, .reveal {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  svg { transition: opacity .8s ease; }
+  .done svg { opacity: 0; pointer-events: none; }
+  .reveal {
+    opacity: 0;
+    transition: opacity .8s ease .4s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    pointer-events: none;
+  }
+  .done .reveal { opacity: 1; pointer-events: auto; }
+  .reveal img { max-width: 100%; min-height: 0; flex: 0 1 auto; display: block; }
+  .reveal .caption { color: var(--ink); font-size: 1.1rem; font-style: italic; }
+  .reveal p { color: var(--muted); font-size: .95rem; text-align: center; margin: 0; }
+  .dot { cursor: pointer; outline: none; }
+  .dot circle { fill: var(--ink); transition: fill .2s; }
+  .dot.on circle { fill: var(--accent); }
+  .dot.next circle { fill: var(--ink); animation: pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .dot text { font: 11px Georgia, serif; fill: var(--muted); pointer-events: none; }
+  .line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; fill: none; }
+  @keyframes pulse { 50% { transform: scale(1.5); } }
+  @media (prefers-reduced-motion: reduce) {
+    .dot.next circle { animation: none; }
+    svg, .reveal { transition: none; }
+  }
+  .hint { color: var(--muted); font-size: .9rem; margin: 0; min-height: 1.2em; }
+</style>
+</head>
+<body>
+  <h1>Sůšovo popo #1</h1>
+
+  <div class="stage" id="stage">
+    <svg id="board" viewBox="0 0 400 400" role="group" aria-label="Spoj tečky podle čísel"></svg>
+    <div class="reveal" id="reveal"></div>
+  </div>
+
+  <p class="hint" id="hint">Spoj tečky podle čísel.</p>
+
+<script>
+  // Put the path to your GIF here (e.g. "sus.gif") or a data: URI.
+  const GIF_SRC = "./gfx/goldblum.gif";
+  // Text shown under the GIF.
+  const CAPTION = "Něco ti připravuje Střední Veslař... pošli mu na email kosočtverec.";
+
+  const N = 16;
+
+  // Start shape: heart
+  const heart = [];
+  for (let i = 0; i < N; i++) {
+    const t = (i / N) * 2 * Math.PI;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    heart.push([200 + x * 10.5, 190 - y * 10.5]);
+  }
+
+  // Final shape: diamond, same dot count, clockwise from the top vertex
+  const V = [[200, 40], [350, 200], [200, 360], [50, 200]];
+  const diamond = [];
+  for (let k = 0; k < N; k++) {
+    const side = Math.floor(k / 4), f = (k % 4) / 4;
+    const a = V[side], b = V[(side + 1) % 4];
+    diamond.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+  }
+
+  const pts = heart.map(p => p.slice()); // current positions
+
+  const NS = "http://www.w3.org/2000/svg";
+  const board = document.getElementById("board");
+  const stage = document.getElementById("stage");
+  const hint = document.getElementById("hint");
+  const linesG = document.createElementNS(NS, "g");
+  board.appendChild(linesG);
+  const lines = []; // {el, a, b}
+
+  let current = 0; // index of next dot to click
+
+  const dots = pts.map((_, i) => {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "dot");
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", "Tečka " + (i + 1));
+    g.innerHTML = '<circle r="6"/><circle r="18" style="fill:transparent"/><text text-anchor="middle">' + (i + 1) + '</text>';
+    g.addEventListener("click", () => press(i));
+    g.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); press(i); }
+    });
+    board.appendChild(g);
+    return g;
+  });
+
+  function render() {
+    dots.forEach((g, i) => {
+      const [x, y] = pts[i];
+      const c = g.querySelectorAll("circle");
+      c.forEach(e => { e.setAttribute("cx", x); e.setAttribute("cy", y); });
+      const t = g.querySelector("text");
+      t.setAttribute("x", x); t.setAttribute("y", y - 12);
+    });
+    lines.forEach(l => {
+      l.el.setAttribute("x1", pts[l.a][0]); l.el.setAttribute("y1", pts[l.a][1]);
+      l.el.setAttribute("x2", pts[l.b][0]); l.el.setAttribute("y2", pts[l.b][1]);
+    });
+  }
+
+  function drawLine(a, b) {
+    const el = document.createElementNS(NS, "line");
+    el.setAttribute("class", "line");
+    linesG.appendChild(el);
+    lines.push({ el, a, b });
+    render();
+  }
+
+  function markNext() {
+    dots.forEach((d, i) => d.classList.toggle("next", i === current));
+  }
+
+  let morphed = false;
+  function morph() {
+    if (morphed) return;
+    morphed = true;
+    const from = pts.map(p => p.slice());
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dur = reduce ? 0 : 1100;
+    const t0 = performance.now();
+    (function step(now) {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      for (let i = 0; i < N; i++) {
+        pts[i][0] = from[i][0] + (diamond[i][0] - from[i][0]) * e;
+        pts[i][1] = from[i][1] + (diamond[i][1] - from[i][1]) * e;
+      }
+      render();
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  function press(i) {
+    if (i !== current) return;
+    dots[i].classList.add("on");
+    if (i > 0) drawLine(i - 1, i);
+    current++;
+    if (current === N) {
+      drawLine(N - 1, 0);
+      dots.forEach(d => d.classList.remove("next"));
+      hint.textContent = "";
+      setTimeout(finish, 900);
+    } else {
+      markNext();
+      // The second-to-last dot is now next: the heart turns into a diamond
+      if (current === N - 2) morph();
+    }
+  }
+
+  function finish() {
+    const reveal = document.getElementById("reveal");
+    if (GIF_SRC) {
+      const img = new Image();
+      img.alt = "Sůšovo popo #1";
+      img.width = 220;
+      img.height = 198;
+      img.src = GIF_SRC;
+      reveal.appendChild(img);
+    } else {
+      reveal.innerHTML = "<p>Tady bude tvůj GIF.<br>Nastav GIF_SRC v kódu.</p>";
+    }
+    if (CAPTION) {
+      const cap = document.createElement("p");
+      cap.className = "caption";
+      cap.textContent = CAPTION;
+      reveal.appendChild(cap);
+    }
+    stage.classList.add("done");
+  }
+
+  render();
+  markNext();
+</script>
+</body>
+</html>
