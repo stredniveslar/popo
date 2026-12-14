@@ -1,346 +1,489 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="cs">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sůšovo popo #3</title>
-<style>
-  :root {
-    --bg: #e6e6e1;
-    --ink: #000;
-    --paper: #fff;
-    --acc: #ffe600;
-    --on-acc: #000;
-    --bad: #ff3b00;
-    color-scheme: light dark;
-    -webkit-tap-highlight-color: transparent;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #161615; --ink: #f2f2ee; --paper: #000; --acc: #ffe600; --on-acc: #000; --bad: #ff3b00; }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Courier New", Courier, ui-monospace, monospace;
-    font-weight: 700;
-    font-size: 1rem;
-    line-height: 1.4;
-    padding:
-      env(safe-area-inset-top, 0px)
-      env(safe-area-inset-right, 0px)
-      env(safe-area-inset-bottom, 0px)
-      env(safe-area-inset-left, 0px);
-    touch-action: manipulation;
-  }
-  .wrap { width: 100%; max-width: 30rem; margin: 0 auto; padding: 0 1rem 2rem; }
-
-  header {
-    background: var(--ink);
-    color: var(--bg);
-    margin: 0 -1rem 1.5rem;
-    padding: 1.2rem 1rem 1rem;
-    border-bottom: 8px solid var(--acc);
-  }
-  h1 {
-    margin: 0;
-    font-size: 2rem;
-    line-height: .88;
-    letter-spacing: -.04em;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-  }
-  .lead {
-    margin: 0 0 1.5rem;
-    padding: .7rem .8rem;
-    border: 4px solid var(--ink);
-    background: var(--paper);
-    box-shadow: 6px 6px 0 var(--ink);
-    text-transform: uppercase;
-    font-size: .9rem;
-  }
-
-  ol.clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
-  .clue { display: flex; gap: .7rem; align-items: flex-start; margin-bottom: .6rem; }
-  .num {
-    flex: none;
-    width: 2.4rem; height: 2.4rem;
-    display: grid; place-items: center;
-    background: var(--ink); color: var(--bg);
-    font-size: 1.4rem;
-  }
-  .clue p { margin: 0; font-size: 1rem; }
-  .clue a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 2px;
-  }
-  .clue a:hover, .clue a:focus-visible { background: var(--acc); color: var(--on-acc); outline: none; }
-  .blank { border-bottom: 4px solid var(--ink); padding: 0 .6rem; }
-  .len { font-weight: 400; }
-
-  .row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-  }
-  .row input {
-    grid-row: 1;
-    width: 100%;
-    aspect-ratio: 1;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 4px solid var(--ink);
-    border-radius: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: clamp(1.8rem, 9vw, 2.6rem);
-    text-align: center;
-    text-transform: uppercase;
-    caret-color: transparent;
-    appearance: none;
-    -webkit-appearance: none;
-    box-shadow: 4px 4px 0 var(--ink);
-  }
-  .row input.hl { background: var(--acc); color: var(--on-acc); }
-  .row input.bad { background: var(--bad); color: #000; }
-  .row input:focus { outline: 4px solid var(--ink); outline-offset: 3px; background: var(--ink); color: var(--bg); }
-  .row input.hl:focus { background: var(--ink); color: var(--acc); }
-
-  .tajenka { margin-top: 2.2rem; }
-  .tajenka h2 {
-    display: inline-block;
-    margin: 0 0 .6rem;
-    padding: .1rem .5rem;
-    background: var(--ink); color: var(--bg);
-    font-size: 1rem; text-transform: uppercase;
-  }
-  .boxes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .box {
-    grid-column: span 1;
-    aspect-ratio: 1;
-    border: 4px solid var(--ink);
-    background: var(--acc); color: var(--on-acc);
-    display: grid; place-items: center;
-    font-size: clamp(1.8rem, 9vw, 2.6rem);
-    text-transform: uppercase;
-  }
-  .box:nth-child(1) { grid-column: 2; }
-  .status { min-height: 1.5rem; margin: 1rem 0 0; text-transform: uppercase; font-size: .9rem; }
-
-  #reveal { display: none; }
-  .solved #game { display: none; }
-  .solved #reveal { display: block; }
-  .stamp {
-    display: inline-block;
-    margin: 0 0 1rem;
-    padding: .2rem .7rem;
-    background: var(--acc); color: var(--on-acc);
-    border: 4px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--ink);
-    font-size: 1.8rem;
-    text-transform: uppercase;
-  }
-  .frame {
-    border: 6px solid var(--ink);
-    background: var(--paper);
-    box-shadow: 10px 10px 0 var(--ink);
-    padding: .6rem;
-  }
-  .frame img { display: block; width: 100%; height: auto; }
-  .frame p { margin: 0; text-align: center; }
-  .caption {
-    margin: 1.6rem 0 0;
-    padding: .8rem;
-    background: var(--ink); color: var(--bg);
-    font-size: 1.3rem;
-    text-transform: uppercase;
-  }
-  footer { margin-top: 2.5rem; font-size: .8rem; font-weight: 400; }
-  footer a { color: inherit; text-decoration-thickness: 2px; }
-
-  @media (min-width: 600px) {
-    .wrap { max-width: 36rem; padding: 0 1.5rem 3rem; }
-    header { margin: 0 -1.5rem 2rem; padding: 1.6rem 1.5rem 1.2rem; }
-    h1 { font-size: 2.8rem; }
-    .clue p { font-size: 1.1rem; }
-    .row input, .box { font-size: 3rem; }
-  }
-</style>
-</head>
-<body>
-<div class="wrap" id="app">
-  <header>
-    <h1>Sůšovo popo #3</h1>
-  </header>
-
-  <main>
-    <div id="game">
-      <p class="lead">Doplň tři slova. Žlutý sloupec je tajenka.</p>
-
-      <ol class="clues">
-        <li>
-          <div class="clue">
-            <span class="num">1</span>
-            <p><span class="blank">&nbsp;&nbsp;&nbsp;</span> je zvláštní druh přepuštěného másla vyrobený z buvolího či kravského mléka.</p>
-          </div>
-          <div class="row" data-start="3"></div>
-        </li>
-        <li>
-          <div class="clue">
-            <span class="num">2</span>
-            <p>Zvláštní druh přepuštěného másla z buvolího či kravského mléka se jmenuje <span class="blank">&nbsp;&nbsp;&nbsp;</span>.</p>
-          </div>
-          <div class="row" data-start="2"></div>
-        </li>
-        <li>
-          <div class="clue">
-            <span class="num">3</span>
-            <p><span class="blank">&nbsp;&nbsp;&nbsp;</span> se využívá v Indii a některých dalších regionech jižní Asie.</p>
-          </div>
-          <div class="row" data-start="1"></div>
-        </li>
-      </ol>
-
-      <section class="tajenka" aria-label="Tajenka">
-        <h2>Tajenka</h2>
-        <div class="boxes" id="boxes">
-          <div class="box"></div><div class="box"></div><div class="box"></div>
-        </div>
-      </section>
-
-      <p class="status" id="status" role="status" aria-live="polite"></p>
-    </div>
-
-    <div id="reveal">
-      <div class="stamp" id="stamp"></div>
-      <div class="frame" id="frame"></div>
-      <p class="caption" id="caption"></p>
-    </div>
-  </main>
-
-  <footer>
-    Střední Veslař ti fandí.
-  </footer>
-</div>
-
-<script>
-  const GIF_SRC = "./gfx/sweat.gif";
-
-  const idx48 = decodeURI('Tv%C5%AFj%20%C3%BAkol:%20rozmotej%20doma%20celou%20ruli%C4%8Dku%20toale%C5%A5%C3%A1ku%20a%20zm%C4%9B%C5%99%20jeho%20d%C3%A9lku%20v%20decimetrech%20(nezaokrouhluj).%20Napi%C5%A1%20v%C3%BDsledek%20na%20pap%C3%ADr.%20Vedle%20pap%C3%ADru%20polo%C5%BE%20%C5%BEelvu.%20Vyfo%C5%A5%20rozmotan%C3%BD%20toale%C5%A5%C3%A1k%20a%20pap%C3%ADr%20s%20v%C3%BDsledkem%20a%20%C5%BEelvou.%20Najdi%20odkaz%20na%20nejdra%C5%BE%C5%A1%C3%AD%20tureck%C3%BD%20z%C3%A1chod%20dostupn%C3%BD%20v%20%C4%8Desk%C3%A9m%20eshopu%20skladem.%20Foto%20a%20odkaz%20po%C5%A1li%20na%20email%20St%C5%99edn%C3%ADmu%20Vesla%C5%99ovi.');
-
-  const dskgjhsg9878 = decodeURI('GH%C3%8D').split('');
-  const SECRET_COL = 3;
-
-  const norm = s => s.replace(/[\u0300-\u036f]/g, "").toUpperCase();
-
-  const app = document.getElementById("app");
-  const status = document.getElementById("status");
-  const boxes = [...document.querySelectorAll("#boxes .box")];
-  const rows = [...document.querySelectorAll(".row")];
-
-  // grid[r][i] = input for letter i of row r
-  const grid = rows.map((rowEl, r) => {
-    const start = +rowEl.dataset.start;
-    return dskgjhsg9878.map((letter, i) => {
-      const col = start + i;
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.maxLength = 2; // 2 so a new letter can replace the old one; the handler keeps the last
-      inp.inputMode = "text";
-      inp.autocomplete = "off";
-      inp.autocapitalize = "characters";
-      inp.spellcheck = false;
-      inp.setAttribute("autocorrect", "off");
-      inp.setAttribute("aria-label", "Slovo " + (r + 1) + ", písmeno " + (i + 1));
-      inp.dataset.a = letter;
-      inp.style.gridColumn = col;
-      if (col === SECRET_COL) { inp.classList.add("hl"); inp.dataset.secret = r; }
-      rowEl.appendChild(inp);
-      return inp;
-    });
-  });
-  const flat = grid.flat();
-
-  function updateBoxes() {
-    boxes.forEach(b => b.textContent = "");
-    flat.forEach(inp => {
-      if (inp.dataset.secret !== undefined) boxes[+inp.dataset.secret].textContent = inp.value;
-    });
-  }
-
-  function focusAt(idx) {
-    const el = flat[idx];
-    if (el) el.focus();
-  }
-
-  flat.forEach((inp, idx) => {
-    inp.addEventListener("focus", () => inp.select());
-
-    inp.addEventListener("input", () => {
-      let v = inp.value.slice(-1).toUpperCase();
-      if (norm(v) === norm(inp.dataset.a)) v = inp.dataset.a;
-      inp.value = v;
-      inp.classList.remove("bad");
-      status.textContent = "";
-      updateBoxes();
-      if (v) {
-        // jump to the next cell of the same word, otherwise the next word
-        focusAt(idx + 1);
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Sůšovo popo #3</title>
+    <style>
+      :root {
+        --bg: #e6e6e1;
+        --ink: #000;
+        --paper: #fff;
+        --acc: #ffe600;
+        --on-acc: #000;
+        --bad: #ff3b00;
+        color-scheme: light dark;
+        -webkit-tap-highlight-color: transparent;
       }
-      check();
-    });
-
-    inp.addEventListener("keydown", e => {
-      const r = Math.floor(idx / 3), i = idx % 3;
-      if (e.key === "Backspace" && !inp.value) { e.preventDefault(); focusAt(idx - 1); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); focusAt(idx - 1); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); focusAt(idx + 1); }
-      else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        e.preventDefault();
-        const col = +rows[r].dataset.start + i;
-        const dir = e.key === "ArrowUp" ? -1 : 1;
-        for (let rr = r + dir; rr >= 0 && rr < 3; rr += dir) {
-          const ii = col - +rows[rr].dataset.start;
-          if (ii >= 0 && ii < 3) { grid[rr][ii].focus(); break; }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161615;
+          --ink: #f2f2ee;
+          --paper: #000;
+          --acc: #ffe600;
+          --on-acc: #000;
+          --bad: #ff3b00;
         }
       }
-    });
-  });
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Courier New', Courier, ui-monospace, monospace;
+        font-weight: 700;
+        font-size: 1rem;
+        line-height: 1.4;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+          env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        touch-action: manipulation;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 30rem;
+        margin: 0 auto;
+        padding: 0 1rem 2rem;
+      }
 
-  function check() {
-    if (!flat.every(i => i.value)) return;
-    const wrong = flat.filter(i => norm(i.value) !== norm(i.dataset.a));
-    if (wrong.length === 0) { finish(); return; }
-    wrong.forEach(i => i.classList.add("bad"));
-    status.textContent = "Něco nesedí. Zkus to znovu.";
-  }
+      header {
+        background: var(--ink);
+        color: var(--bg);
+        margin: 0 -1rem 1.5rem;
+        padding: 1.2rem 1rem 1rem;
+        border-bottom: 8px solid var(--acc);
+      }
+      h1 {
+        margin: 0;
+        font-size: 2rem;
+        line-height: 0.88;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+      }
+      .lead {
+        margin: 0 0 1.5rem;
+        padding: 0.7rem 0.8rem;
+        border: 4px solid var(--ink);
+        background: var(--paper);
+        box-shadow: 6px 6px 0 var(--ink);
+        text-transform: uppercase;
+        font-size: 0.9rem;
+      }
 
-  function finish() {
-    document.activeElement && document.activeElement.blur();
-    const stamp = document.getElementById("stamp");
-    const frame = document.getElementById("frame");
-    if (GIF_SRC) {
-      const img = new Image();
-      img.alt = "Sůšovo popo #3";
-      img.src = GIF_SRC;
-      frame.appendChild(img);
-    } else {
-      frame.innerHTML = "<p>Tady bude tvůj GIF.<br>Nastav GIF_SRC v kódu.</p>";
-    }
-    const cap = document.getElementById("caption");
-    if (idx48) cap.textContent = idx48; else cap.remove();
-    stamp.textContent = "Hm, to bylo moc snadné..."
-    app.classList.add("solved");
-    window.scrollTo(0, 0);
-  }
-</script>
-</body>
+      ol.clues {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 1.6rem;
+      }
+      .clue {
+        display: flex;
+        gap: 0.7rem;
+        align-items: flex-start;
+        margin-bottom: 0.6rem;
+      }
+      .num {
+        flex: none;
+        width: 2.4rem;
+        height: 2.4rem;
+        display: grid;
+        place-items: center;
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 1.4rem;
+      }
+      .clue p {
+        margin: 0;
+        font-size: 1rem;
+      }
+      .clue a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 2px;
+      }
+      .clue a:hover,
+      .clue a:focus-visible {
+        background: var(--acc);
+        color: var(--on-acc);
+        outline: none;
+      }
+      .blank {
+        border-bottom: 4px solid var(--ink);
+        padding: 0 0.6rem;
+      }
+      .len {
+        font-weight: 400;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+      .row input {
+        grid-row: 1;
+        width: 100%;
+        aspect-ratio: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 4px solid var(--ink);
+        border-radius: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: inherit;
+        font-size: clamp(1.8rem, 9vw, 2.6rem);
+        text-align: center;
+        text-transform: uppercase;
+        caret-color: transparent;
+        appearance: none;
+        -webkit-appearance: none;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+      .row input.hl {
+        background: var(--acc);
+        color: var(--on-acc);
+      }
+      .row input.bad {
+        background: var(--bad);
+        color: #000;
+      }
+      .row input:focus {
+        outline: 4px solid var(--ink);
+        outline-offset: 3px;
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .row input.hl:focus {
+        background: var(--ink);
+        color: var(--acc);
+      }
+
+      .tajenka {
+        margin-top: 2.2rem;
+      }
+      .tajenka h2 {
+        display: inline-block;
+        margin: 0 0 0.6rem;
+        padding: 0.1rem 0.5rem;
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 1rem;
+        text-transform: uppercase;
+      }
+      .boxes {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+      .box {
+        grid-column: span 1;
+        aspect-ratio: 1;
+        border: 4px solid var(--ink);
+        background: var(--acc);
+        color: var(--on-acc);
+        display: grid;
+        place-items: center;
+        font-size: clamp(1.8rem, 9vw, 2.6rem);
+        text-transform: uppercase;
+      }
+      .box:nth-child(1) {
+        grid-column: 2;
+      }
+      .status {
+        min-height: 1.5rem;
+        margin: 1rem 0 0;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+      }
+
+      #reveal {
+        display: none;
+      }
+      .solved #reveal {
+        display: block;
+      }
+      .stamp {
+        display: inline-block;
+        margin: 0 0 1rem;
+        padding: 0.2rem 0.7rem;
+        background: var(--acc);
+        color: var(--on-acc);
+        border: 4px solid var(--ink);
+        box-shadow: 6px 6px 0 var(--ink);
+        font-size: 1.8rem;
+        text-transform: uppercase;
+      }
+      .frame {
+        border: 6px solid var(--ink);
+        background: var(--paper);
+        box-shadow: 10px 10px 0 var(--ink);
+        padding: 0.6rem;
+      }
+      .frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .frame p {
+        margin: 0;
+        text-align: center;
+      }
+      .caption {
+        margin: 1.6rem 0 0;
+        padding: 0.8rem;
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 1.3rem;
+        text-transform: uppercase;
+      }
+      footer {
+        margin-top: 2.5rem;
+        font-size: 0.8rem;
+        font-weight: 400;
+      }
+      footer a {
+        color: inherit;
+        text-decoration-thickness: 2px;
+      }
+
+      @media (min-width: 600px) {
+        .wrap {
+          max-width: 36rem;
+          padding: 0 1.5rem 3rem;
+        }
+        header {
+          margin: 0 -1.5rem 2rem;
+          padding: 1.6rem 1.5rem 1.2rem;
+        }
+        h1 {
+          font-size: 2.8rem;
+        }
+        .clue p {
+          font-size: 1.1rem;
+        }
+        .row input,
+        .box {
+          font-size: 3rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="app">
+      <header>
+        <h1>Sůšovo popo #3</h1>
+      </header>
+
+      <main>
+        <div id="game">
+          <p class="lead">Doplň tři slova. Žlutý sloupec je tajenka.</p>
+
+          <ol class="clues">
+            <li>
+              <div class="clue">
+                <span class="num">1</span>
+                <p>
+                  <span class="blank">&nbsp;&nbsp;&nbsp;</span> je zvláštní druh
+                  přepuštěného másla vyrobený z buvolího či kravského mléka.
+                </p>
+              </div>
+              <div class="row" data-start="3"></div>
+            </li>
+            <li>
+              <div class="clue">
+                <span class="num">2</span>
+                <p>
+                  Zvláštní druh přepuštěného másla z buvolího či kravského mléka
+                  se jmenuje <span class="blank">&nbsp;&nbsp;&nbsp;</span>.
+                </p>
+              </div>
+              <div class="row" data-start="2"></div>
+            </li>
+            <li>
+              <div class="clue">
+                <span class="num">3</span>
+                <p>
+                  <span class="blank">&nbsp;&nbsp;&nbsp;</span> se využívá v
+                  Indii a některých dalších regionech jižní Asie.
+                </p>
+              </div>
+              <div class="row" data-start="1"></div>
+            </li>
+          </ol>
+
+          <section class="tajenka" aria-label="Tajenka">
+            <h2>Tajenka</h2>
+            <div class="boxes" id="boxes">
+              <div class="box"></div>
+              <div class="box"></div>
+              <div class="box"></div>
+            </div>
+          </section>
+
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="reveal">
+          <div class="stamp" id="stamp"></div>
+          <div class="frame" id="frame"></div>
+          <p class="caption" id="caption"></p>
+        </div>
+      </main>
+
+      <footer>Střední Veslař ti fandí.</footer>
+    </div>
+
+    <script>
+      const GIF_SRC = './gfx/sweat.gif'
+
+      const idx48 = decodeURI(
+        'Tv%C5%AFj%20%C3%BAkol:%20rozmotej%20doma%20celou%20ruli%C4%8Dku%20toale%C5%A5%C3%A1ku%20a%20zm%C4%9B%C5%99%20jeho%20d%C3%A9lku%20v%20decimetrech%20(nezaokrouhluj).%20Namaluj%20pastelkou%20v%C3%BDsledek%20na%20pap%C3%ADr.%20Vedle%20pap%C3%ADru%20polo%C5%BE%20%C5%BEelvu.%20Vyfo%C5%A5%20rozmotan%C3%BD%20toale%C5%A5%C3%A1k%20a%20pap%C3%ADr%20s%20v%C3%BDsledkem%20a%20%C5%BEelvou.%20Najdi%20odkaz%20na%20nejdra%C5%BE%C5%A1%C3%AD%20tureck%C3%BD%20z%C3%A1chod%20dostupn%C3%BD%20v%20%C4%8Desk%C3%A9m%20eshopu%20skladem.%20Foto%20a%20odkaz%20po%C5%A1li%20na%20email%20St%C5%99edn%C3%ADmu%20Vesla%C5%99ovi.',
+      )
+
+      const dskgjhsg9878 = decodeURI('GH%C3%8D').split('')
+      const SECRET_COL = 3
+
+      const norm = (s) => s.replace(/[\u0300-\u036f]/g, '').toUpperCase()
+
+      const app = document.getElementById('app')
+      const status = document.getElementById('status')
+      const boxes = [...document.querySelectorAll('#boxes .box')]
+      const rows = [...document.querySelectorAll('.row')]
+
+      // grid[r][i] = input for letter i of row r
+      const grid = rows.map((rowEl, r) => {
+        const start = +rowEl.dataset.start
+        return dskgjhsg9878.map((letter, i) => {
+          const col = start + i
+          const inp = document.createElement('input')
+          inp.type = 'text'
+          inp.maxLength = 2 // 2 so a new letter can replace the old one; the handler keeps the last
+          inp.inputMode = 'text'
+          inp.autocomplete = 'off'
+          inp.autocapitalize = 'characters'
+          inp.spellcheck = false
+          inp.setAttribute('autocorrect', 'off')
+          inp.setAttribute(
+            'aria-label',
+            'Slovo ' + (r + 1) + ', písmeno ' + (i + 1),
+          )
+          inp.dataset.a = letter
+          inp.style.gridColumn = col
+          if (col === SECRET_COL) {
+            inp.classList.add('hl')
+            inp.dataset.secret = r
+          }
+          rowEl.appendChild(inp)
+          return inp
+        })
+      })
+      const flat = grid.flat()
+
+      function updateBoxes() {
+        boxes.forEach((b) => (b.textContent = ''))
+        flat.forEach((inp) => {
+          if (inp.dataset.secret !== undefined)
+            boxes[+inp.dataset.secret].textContent = inp.value
+        })
+      }
+
+      function focusAt(idx) {
+        const el = flat[idx]
+        if (el) el.focus()
+      }
+
+      flat.forEach((inp, idx) => {
+        inp.addEventListener('focus', () => inp.select())
+
+        inp.addEventListener('input', () => {
+          let v = inp.value.slice(-1).toUpperCase()
+          if (norm(v) === norm(inp.dataset.a)) v = inp.dataset.a
+          inp.value = v
+          inp.classList.remove('bad')
+          status.textContent = ''
+          updateBoxes()
+          if (v) {
+            // jump to the next cell of the same word, otherwise the next word
+            focusAt(idx + 1)
+          }
+          check()
+        })
+
+        inp.addEventListener('keydown', (e) => {
+          const r = Math.floor(idx / 3),
+            i = idx % 3
+          if (e.key === 'Backspace' && !inp.value) {
+            e.preventDefault()
+            focusAt(idx - 1)
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault()
+            focusAt(idx - 1)
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault()
+            focusAt(idx + 1)
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault()
+            const col = +rows[r].dataset.start + i
+            const dir = e.key === 'ArrowUp' ? -1 : 1
+            for (let rr = r + dir; rr >= 0 && rr < 3; rr += dir) {
+              const ii = col - +rows[rr].dataset.start
+              if (ii >= 0 && ii < 3) {
+                grid[rr][ii].focus()
+                break
+              }
+            }
+          }
+        })
+      })
+
+      function check() {
+        if (!flat.every((i) => i.value)) return
+        const wrong = flat.filter((i) => norm(i.value) !== norm(i.dataset.a))
+        if (wrong.length === 0) {
+          finish()
+          return
+        }
+        wrong.forEach((i) => i.classList.add('bad'))
+        status.textContent = 'Něco nesedí. Zkus to znovu.'
+      }
+
+      function finish() {
+        document.activeElement && document.activeElement.blur()
+        const stamp = document.getElementById('stamp')
+        const frame = document.getElementById('frame')
+        if (GIF_SRC) {
+          const img = new Image()
+          img.alt = 'Sůšovo popo #3'
+          img.src = GIF_SRC
+          frame.appendChild(img)
+        } else {
+          frame.innerHTML =
+            '<p>Tady bude tvůj GIF.<br>Nastav GIF_SRC v kódu.</p>'
+        }
+        const cap = document.getElementById('caption')
+        if (idx48) cap.textContent = idx48
+        else cap.remove()
+        stamp.textContent = 'Hm, to bylo moc snadné...'
+        app.classList.add('solved')
+        setTimeout(() => {
+          const resultEl = document.getElementById('reveal')
+          resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }, 300)
+      }
+    </script>
+  </body>
 </html>
