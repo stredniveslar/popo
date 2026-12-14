@@ -239,7 +239,7 @@
   const dskgjhsg9878 = decodeURI('GH%C3%8D').split('');
   const SECRET_COL = 3;
 
-  const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  const norm = s => s.replace(/[\u0300-\u036f]/g, "").toUpperCase();
 
   const app = document.getElementById("app");
   const status = document.getElementById("status");
@@ -286,7 +286,7 @@
 
     inp.addEventListener("input", () => {
       let v = inp.value.slice(-1).toUpperCase();
-      if (norm(v) === norm(inp.dataset.a)) v = inp.dataset.a; // I -> Í
+      if (norm(v) === norm(inp.dataset.a)) v = inp.dataset.a;
       inp.value = v;
       inp.classList.remove("bad");
       status.textContent = "";
