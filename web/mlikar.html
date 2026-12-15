@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sůšovo popo #1984</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          'Open Sans',
+          'Helvetica Neue',
+          sans-serif;
+      }
+      body {
+        max-width: 32rem;
+        margin: 0 auto;
+        padding: 1rem;
+        background-color: white;
+      }
+      body.mrtvice {
+        animation: mrtvice 1s infinite steps(2);
+      }
+      @keyframes mrtvice {
+        0% {
+          background-color: lime;
+        }
+        50% {
+          background-color: red;
+        }
+        100% {
+          background-color: blue;
+        }
+      }
+      #screen {
+        background: #000;
+        color: #fff;
+        aspect-ratio: 4 / 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 1rem;
+        text-align: center;
+        position: relative;
+      }
+      #zoom {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      #zoom img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      dialog button {
+        display: block;
+        width: 100%;
+        margin: 0.5rem 0 0;
+        padding: 0.5rem;
+      }
+      table {
+        margin: 1rem auto;
+        border-spacing: 0.4rem;
+      }
+      td button {
+        width: 5rem;
+        height: 5rem;
+        padding: 0;
+        font-size: 2.5rem;
+      }
+      td button img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #done img {
+        max-width: 100%;
+      }
+      #countdown {
+        font-weight: bold;
+        font-size: 2rem;
+
+        output {
+          color: red;
+        }
+      }
+      #turn {
+        font-weight: bold;
+        color: red;
+        font-size: 1.5rem;
+        background-color: aqua;
+      }
+      .mrtvice h1 {
+        color: white;
+        text-shadow: #000 1px 1px 1px;
+        text-decoration: wavy;
+        text-decoration-line: underline;
+        text-decoration-color: orange;
+      }
+
+      #board button[disabled] {
+        color: white;
+        background-color: black;
+      }
+
+      #msg {
+        font-size: clamp(4rem, 18vw, 18rem);
+        line-height: 0.85;
+        font-weight: 900;
+        letter-spacing: -0.06em;
+        text-align: center;
+        margin-top: 0;
+      }
+
+      #msg .word .letter {
+        display: block;
+      }
+
+      #msg .word .letter:nth-of-type(even) {
+        color: white;
+      }
+
+      #msg .word {
+        display: block;
+        margin-bottom: 1em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sůšovo popo #1984</h1>
+
+    <section id="cam">
+      <div id="screen">
+        <p id="status"></p>
+        <progress id="bar" max="100" value="0" hidden></progress>
+        <div id="zoom" hidden></div>
+      </div>
+      <p id="countdown" hidden>Hra začne za: <output id="count"></output></p>
+    </section>
+
+    <dialog id="perm">
+      <p id="permText"></p>
+      <form method="dialog">
+        <button value="visit">Povolit při návštěvě webu</button>
+        <button value="once">Povolit tentokrát</button>
+        <button value="never">Nikdy nepovolovat</button>
+      </form>
+    </dialog>
+
+    <section id="game" hidden>
+      <h2>Pojď si zahrát</h2>
+      <p id="turn"></p>
+      <table id="board"></table>
+    </section>
+
+    <section id="done" hidden>
+      <img id="gif3" alt="Sůšovo popo #1984" />
+      <p id="msg"></p>
+    </section>
+
+    <script>
+      // ---- CONFIG: edit these ----
+      const GIF_LOADED = './gfx/holy.gif'
+      const GIF_MARK = './gfx/holy-hat.jpg'
+      const GIF_FINAL = './gfx/happy.gif'
+      const id7s8 = decodeURI(
+        'Po%C5%A1li%20St%C5%99edn%C3%ADmu%20Vesla%C5%99i%20na%20email%20krou%C5%BEek.',
+      )
+      const COUNTDOWN_SECONDS = 15 // countdown before the game starts
+      // Text of the fake permission prompt; {host} is replaced by the page's domain.
+      const PROMPT_TEXT = 'Povolit webu {host} používat kameru?'
+      // Fake loading: [text, duration in ms]
+      const STEPS = [
+        ['Připojuji se ke kameře…', 100],
+        ['Načítám…', 300],
+        ['Zpracovávám…', 500],
+        ['Analyzuji obraz…', 300],
+      ]
+      // ----------------------------
+
+      const $ = (id) => document.getElementById(id)
+      const perm = $('perm'),
+        status = $('status'),
+        bar = $('bar')
+
+      // 1) fake permission prompt
+      $('permText').textContent = PROMPT_TEXT.replace(
+        '{host}',
+        location.hostname || '',
+      )
+      setTimeout(() => {
+        perm.addEventListener('close', startLoading, { once: true }) // whatever is chosen, we carry on
+        perm.showModal()
+      }, 800)
+
+      // 2) fake loading
+      function startLoading() {
+        const total = STEPS.reduce((s, x) => s + x[1], 0)
+        const t0 = performance.now()
+        bar.hidden = false
+        ;(function tick(now) {
+          const e = Math.min(now - t0, total)
+          let acc = 0,
+            label = STEPS[STEPS.length - 1][0]
+          for (const [text, ms] of STEPS) {
+            if (e < acc + ms) {
+              label = text
+              break
+            }
+            acc += ms
+          }
+          status.textContent = label
+          bar.value = (e / total) * 100
+          if (e < total) requestAnimationFrame(tick)
+          else showResult()
+        })(t0)
+      }
+
+      // 3) result GIF, then countdown
+      function showResult() {
+        bar.hidden = true
+        status.textContent = ''
+        if (GIF_LOADED) {
+          const z = $('zoom')
+
+          const img = new Image()
+          img.src = GIF_LOADED
+          img.alt = ''
+          z.appendChild(img)
+          z.hidden = false
+        } else {
+          status.textContent = 'Tady bude GIF.'
+        }
+        countdown(COUNTDOWN_SECONDS, (count) => {
+          $('countdown').hidden = false
+          $('count').textContent = count
+        })
+      }
+
+      function countdown(seconds, callback) {
+        let current = seconds
+
+        callback(current)
+
+        const interval = setInterval(() => {
+          current--
+
+          callback(current)
+
+          if (current <= -seconds) {
+            clearInterval(interval)
+            startGame()
+          }
+        }, 1000)
+
+        return interval
+      }
+
+      // 4) tic-tac-toe: the player (GIF) always wins
+      const LINES = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6],
+      ]
+      const board = $('board'),
+        turn = $('turn')
+      let b, buttons, busy, over
+
+      const winLine = (bd, p) => LINES.find((l) => l.every((i) => bd[i] === p))
+
+      function startGame() {
+        document.body.classList = 'mrtvice'
+        $('cam').hidden = true
+        $('game').hidden = false
+        resetBoard()
+      }
+
+      function resetBoard() {
+        b = Array(9).fill(0)
+        busy = false
+        over = false
+        board.innerHTML = ''
+        buttons = []
+        for (let r = 0; r < 3; r++) {
+          const tr = board.insertRow()
+          for (let c = 0; c < 3; c++) {
+            const i = r * 3 + c
+            const btn = document.createElement('button')
+            btn.type = 'button'
+            btn.setAttribute('aria-label', 'Políčko ' + (i + 1))
+            btn.addEventListener('click', () => playerMove(i))
+            tr.insertCell().appendChild(btn)
+            buttons.push(btn)
+          }
+        }
+        turn.textContent = 'Jsi na tahu.'
+      }
+
+      function mark(i, who) {
+        b[i] = who
+        const btn = buttons[i]
+        btn.disabled = true
+        if (who === 1) {
+          if (GIF_MARK) {
+            const img = new Image()
+            img.src = GIF_MARK
+            img.alt = 'Tvůj tah'
+            btn.appendChild(img)
+          } else {
+            btn.textContent = '●'
+          }
+        } else {
+          btn.textContent = '✕'
+        }
+      }
+
+      function randomString(array) {
+        return array[Math.floor(Math.random() * array.length)]
+      }
+
+      function playerMove(i) {
+        if (busy || over || b[i]) return
+        mark(i, 1)
+        const w = winLine(b, 1)
+        if (w) {
+          victory(w)
+          return
+        }
+        if (b.every(Boolean)) {
+          redo()
+          return
+        }
+        busy = true
+        turn.textContent = randomString([
+          'Gemini AI přemýšlí...',
+          'ChatGPT přemýšlí...',
+          'Claude AI přemýšlí...',
+        ])
+        setTimeout(() => {
+          mark(computerPick(), 2)
+          busy = false
+          if (b.every(Boolean) && !winLine(b, 1)) {
+            redo()
+            return
+          }
+          turn.textContent = 'Jsi na tahu.'
+        }, 1500)
+      }
+
+      // The computer never blocks and never wins: it picks the cell that
+      // leaves the player the most ways to finish a line.
+      function computerPick() {
+        const empty = []
+        b.forEach((v, i) => {
+          if (!v) empty.push(i)
+        })
+        let best = -Infinity,
+          pick = empty[0]
+        for (const c of empty) {
+          const nb = b.slice()
+          nb[c] = 2
+          let score = Math.random() * 0.5
+          if (winLine(nb, 2)) score -= 1000
+          for (const m of nb.keys()) {
+            if (nb[m]) continue
+            const t = nb.slice()
+            t[m] = 1
+            if (winLine(t, 1)) score += 100
+          }
+          for (const l of LINES) {
+            if (l.some((i) => nb[i] === 2)) continue
+            const mine = l.filter((i) => nb[i] === 1).length
+            score += mine === 2 ? 10 : mine === 1 ? 3 : 1
+          }
+          if (score > best) {
+            best = score
+            pick = c
+          }
+        }
+        return pick
+      }
+
+      function redo() {
+        over = true
+        turn.textContent = 'Remíza? To nejde. Zkusíme to znovu.'
+        setTimeout(resetBoard, 1500)
+      }
+
+      function victory(line) {
+        over = true
+        line.forEach((i) => {
+          buttons[i].style.background = 'gold'
+        })
+        buttons.forEach((btn) => {
+          btn.disabled = true
+        })
+        turn.textContent = 'Vyhrál jsi!'
+        setTimeout(showFinal, 1800)
+      }
+
+      // 5) final GIF + message
+      function showFinal() {
+        $('game').hidden = true
+        const g = $('gif3')
+        if (GIF_FINAL) g.src = GIF_FINAL
+        else g.replaceWith('Tady bude GIF.')
+        $('msg').innerHTML = id7s8
+          .split(' ')
+          .map(
+            (word) =>
+              `<span class="word">${word
+                .split('')
+                .map((letter) => `<span class="letter">${letter}</span>`)
+                .join('')}</span>`,
+          )
+          .join('')
+        $('done').hidden = false
+      }
+    </script>
+  </body>
+</html>
