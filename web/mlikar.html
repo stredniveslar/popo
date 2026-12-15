@@ -93,6 +93,7 @@
       }
       #done img {
         max-width: 100%;
+        height: auto;
       }
       #countdown {
         font-weight: bold;
@@ -172,7 +173,7 @@
     </section>
 
     <section id="done" hidden>
-      <img id="gif3" alt="Sůšovo popo #1984" />
+      <img id="gif3" alt="Sůšovo popo #1984" width="500" height="281" />
       <p id="msg"></p>
     </section>
 
@@ -236,6 +237,13 @@
 
       // 3) result GIF, then countdown
       function showResult() {
+        const countdownWords = [
+          'ještě kousek',
+          'chvilku',
+          'skoro už teď',
+          'uffff',
+          'kdy???',
+        ]
         bar.hidden = true
         status.textContent = ''
         if (GIF_LOADED) {
@@ -251,7 +259,12 @@
         }
         countdown(COUNTDOWN_SECONDS, (count) => {
           $('countdown').hidden = false
-          $('count').textContent = count
+
+          const nextText =
+            count < 0
+              ? (countdownWords[COUNTDOWN_SECONDS - Math.abs(count)] ?? count)
+              : count
+          $('count').textContent = nextText
         })
       }
 
@@ -298,6 +311,10 @@
         resetBoard()
       }
 
+      function randomString(array) {
+        return array[Math.floor(Math.random() * array.length)]
+      }
+
       function resetBoard() {
         b = Array(9).fill(0)
         busy = false
@@ -335,10 +352,6 @@
         } else {
           btn.textContent = '✕'
         }
-      }
-
-      function randomString(array) {
-        return array[Math.floor(Math.random() * array.length)]
       }
 
       function playerMove(i) {
