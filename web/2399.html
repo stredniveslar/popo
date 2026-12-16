@@ -183,6 +183,15 @@
         background-position: center center;
         background-repeat: no-repeat;
       }
+
+      .popo {
+        font-size: 1.25rem;
+        color: black;
+        background-color: white;
+        text-align: center;
+        padding: 1em 0.5em;
+        border: 5px dashed black;
+      }
     </style>
   </head>
   <body>
@@ -194,7 +203,7 @@
         <progress id="bar" max="100" value="0" hidden></progress>
         <div id="zoom" hidden></div>
       </div>
-      <p id="countdown" hidden>Hra začne za: <output id="count"></output></p>
+      <p id="countdown" hidden>Start za: <output id="count"></output></p>
     </section>
 
     <dialog id="perm">
@@ -207,7 +216,7 @@
     </dialog>
 
     <section id="game" hidden>
-      <h2>Pojď si zahrát</h2>
+      <h2 class="popo">Poraž AI. Zachraň své popo!</h2>
       <p id="turn"></p>
       <table id="board"></table>
     </section>
