@@ -4,6 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sůšovo popo #2399</title>
+    <link rel="preload" href="./gfx/holy.gif" as="image" type="image/gif" />
+    <link
+      rel="preload"
+      href="./gfx/holy-hat.jpg"
+      as="image"
+      type="image/jpeg"
+    />
+    <link
+      rel="preload"
+      href="./gfx/sobeslavska-2399.jpg"
+      as="image"
+      type="image/jpeg"
+    />
+    <link rel="preload" href="./gfx/happy.gif" as="image" type="image/gif" />
     <style>
       *,
       *::before,
@@ -28,7 +42,7 @@
         max-width: 32rem;
         margin: 0 auto;
         padding: 1rem;
-        background-color: white;
+        background-color: #ba1b02;
       }
       button:disabled,
       button,
@@ -72,6 +86,11 @@
         margin: 1rem auto;
         border-spacing: 0.4rem;
       }
+
+      td {
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+
       td button {
         width: 5rem;
         height: 5rem;
@@ -96,33 +115,36 @@
       #countdown {
         font-weight: bold;
         font-size: 1.5rem;
+        color: white;
 
         output {
-          color: white;
+          color: #ba1b02;
           padding: 0.005em 0.25em;
-          background-color: #ba1b02;
+          background-color: white;
         }
       }
       #turn {
         font-weight: bold;
-        color: white;
+        color: #ba1b02;
         font-family: monospace;
         font-size: 1.5rem;
-        background-color: #ba1b02;
+        background-color: white;
         padding: 1em;
       }
       h1 {
+        font-size: 1.6rem;
         color: white;
-        background-color: #ba1b02;
-        text-shadow: #000 1px 1px 1px;
+        background-color: black;
+        text-transform: uppercase;
         text-decoration: wavy;
+        text-align: center;
         text-decoration-line: underline;
         text-decoration-color: white;
-        padding: 0.25em;
+        padding: 0.25em 0.5em 0.7em;
       }
 
       #board button[disabled] {
-        color: #ba1b02;
+        color: white;
       }
 
       #msg {
@@ -135,16 +157,17 @@
 
       #msg .word .letter {
         display: inline-block;
+        color: rgba(255, 255, 255, 0.6);
       }
 
       #msg .word .letter:nth-of-type(even) {
-        color: #ba1b02;
+        color: white;
         text-align: right;
       }
 
       #msg .word:nth-of-type(even) .letter:nth-of-type(odd) {
-        color: white;
-        background-color: #ba1b02;
+        color: #ba1b02;
+        background-color: white;
         text-align: left;
       }
 
@@ -200,7 +223,7 @@
       const GIF_MARK = './gfx/holy-hat.jpg'
       const GIF_FINAL = './gfx/happy.gif'
       const id7s8 = decodeURI(
-        'Tvoje%20v%C3%BDhra%20%C4%8Dek%C3%A1%20v%20Z-BOX%20Sob%C4%9Bslavsk%C3%A1%202399,%20390%2002%20T%C3%A1bor.%20Po%C5%A1li%20St%C5%99edn%C3%ADmu%20Vesla%C5%99i%20na%20email%20krou%C5%BEek%20nebo%20kole%C4%8Dko%20a%20z%C3%ADsk%C3%A1%C5%A1%20PIN.%20Ale%20rychle,%20v%C3%BDhra%20%C4%8Dek%C3%A1%20pouze%20do%2019.12.2026%2023:59!',
+        'Vyhr%C3%A1l%20jsi!%20Po%C5%A1li%20St%C5%99edn%C3%ADmu%20Vesla%C5%99i%20na%20email%20fak%C3%A1%C4%8De%20a%20jdi%20si%20vyzvednout%20odm%C4%9Bnu.%20PIN%20zn%C3%A1%C5%A1,%20m%C3%ADsto%20kam%20j%C3%ADt%20je:%20Z-BOX%20Sob%C4%9Bslavsk%C3%A1%202399,%20390%2002%20T%C3%A1bor.%20Z%C3%A1silka%20na%20tebe%20%C4%8Dek%C3%A1%20jen%20do%2019.12.2026%2023:59!%20ut%C3%ADkej!%20Sp%C4%9Bchej!%20Vem%20si%20igelitku.%20Chra%C5%88%20obsah%20p%C5%99ed%20d%C4%9Btmi%20a%20dom%C3%A1c%C3%ADmi%20mazl%C3%AD%C4%8Dky.%20S%20nik%C3%BDm%20se%20nemus%C3%AD%C5%A1%20d%C4%9Blit.%20Bu%C4%8F%20opatrn%C3%BD.%20Neplakej.',
       )
       const COUNTDOWN_SECONDS = 7 // countdown before the game starts
       // Text of the fake permission prompt; {host} is replaced by the page's domain.
