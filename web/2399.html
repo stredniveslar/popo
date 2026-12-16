@@ -114,13 +114,16 @@
       }
       #countdown {
         font-weight: bold;
-        font-size: 1.5rem;
+        font-size: 2.5rem;
         color: white;
+        text-align: center;
 
         output {
           color: #ba1b02;
           padding: 0.005em 0.25em;
           background-color: white;
+          text-align: center;
+          font-variant-numeric: tabular-nums;
         }
       }
       #turn {
@@ -172,8 +175,7 @@
       }
 
       #msg .word {
-        display: inline-block;
-        margin-right: 1em;
+        margin-right: 0.45em;
       }
 
       #board {
@@ -192,6 +194,58 @@
         padding: 1em 0.5em;
         border: 5px dashed black;
       }
+      #msg,
+      .word {
+        display: flex;
+        flex-wrap: wrap;
+        flex-direction: row-reverse;
+        unicode-bidi: bidi-override;
+      }
+
+      #msg {
+        direction: rtl;
+      }
+
+      .word {
+        margin-left: 0;
+        display: inline-flex;
+        flex-direction: row-reverse;
+      }
+      /* HTML: <div class="loader"></div> */
+      .loader {
+        position: absolute;
+        top: 40%;
+        left: 44%;
+        width: 50px;
+        --b: 8px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        padding: 1px;
+        background: conic-gradient(#0000 10%, white) content-box;
+        -webkit-mask:
+          repeating-conic-gradient(
+            #0000 0deg,
+            #000 1deg 20deg,
+            #0000 21deg 36deg
+          ),
+          radial-gradient(
+            farthest-side,
+            #0000 calc(100% - var(--b) - 1px),
+            #000 calc(100% - var(--b))
+          );
+        -webkit-mask-composite: destination-in;
+        mask-composite: intersect;
+        animation: l4 1s infinite steps(10);
+      }
+      @keyframes l4 {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+
+      dialog::backdrop {
+        background-color: rgba(255, 255, 255, 0.6);
+      }
     </style>
   </head>
   <body>
@@ -199,11 +253,12 @@
 
     <section id="cam">
       <div id="screen">
-        <p id="status"></p>
+        <pre id="status"></pre>
         <progress id="bar" max="100" value="0" hidden></progress>
-        <div id="zoom" hidden></div>
+        <div class="loader" id="loader"></div>
+        <div id="zoom" hidden><img src="./gfx/holy.gif" alt="" /></div>
       </div>
-      <p id="countdown" hidden>Start za: <output id="count"></output></p>
+      <p id="countdown" hidden><output id="count"></output></p>
     </section>
 
     <dialog id="perm">
@@ -228,28 +283,82 @@
 
     <script>
       // ---- CONFIG: edit these ----
-      const GIF_LOADED = './gfx/holy.gif'
       const GIF_MARK = './gfx/holy-hat.jpg'
       const GIF_FINAL = './gfx/happy.gif'
       const id7s8 = decodeURI(
-        'Vyhr%C3%A1l%20jsi!%20Po%C5%A1li%20St%C5%99edn%C3%ADmu%20Vesla%C5%99i%20na%20email%20fak%C3%A1%C4%8De%20a%20jdi%20si%20vyzvednout%20odm%C4%9Bnu.%20PIN%20zn%C3%A1%C5%A1,%20m%C3%ADsto%20kam%20j%C3%ADt%20je:%20Z-BOX%20Sob%C4%9Bslavsk%C3%A1%202399,%20390%2002%20T%C3%A1bor.%20Z%C3%A1silka%20na%20tebe%20%C4%8Dek%C3%A1%20jen%20do%2019.12.2026%2023:59!%20ut%C3%ADkej!%20Sp%C4%9Bchej!%20Vem%20si%20igelitku.%20Chra%C5%88%20obsah%20p%C5%99ed%20d%C4%9Btmi%20a%20dom%C3%A1c%C3%ADmi%20mazl%C3%AD%C4%8Dky.%20S%20nik%C3%BDm%20se%20nemus%C3%AD%C5%A1%20d%C4%9Blit.%20Bu%C4%8F%20opatrn%C3%BD.%20Neplakej.',
+        'Jdi%20si%20vyzvednout%20odm%C4%9Bnu.%20PIN%20zn%C3%A1%C5%A1,%20m%C3%ADsto%20kam%20j%C3%ADt%20je:%20Z-BOX%20Sob%C4%9Bslavsk%C3%A1%202399,%20390%2002%20T%C3%A1bor.%20Z%C3%A1silka%20na%20tebe%20%C4%8Dek%C3%A1%20jen%20do%2019.12.2026%2023:59!%20ut%C3%ADkej!%20Sp%C4%9Bchej!%20Vem%20si%20igelitku.%20Chra%C5%88%20obsah%20p%C5%99ed%20d%C4%9Btmi%20a%20dom%C3%A1c%C3%ADmi%20mazl%C3%AD%C4%8Dky.%20S%20nik%C3%BDm%20se%20nemus%C3%AD%C5%A1%20d%C4%9Blit.%20Bu%C4%8F%20opatrn%C3%BD.%20Neplakej.',
       )
       const COUNTDOWN_SECONDS = 7 // countdown before the game starts
       // Text of the fake permission prompt; {host} is replaced by the page's domain.
       const PROMPT_TEXT = 'Povolit webu {host} používat kameru?'
       // Fake loading: [text, duration in ms]
       const STEPS = [
-        ['Připojuji se ke kameře…', 1000],
-        ['Usměj se!', 1300],
-        ['Zpracovávám…', 600],
-        ['Analyzuji obraz…', 400],
+        ['Připojuji se ke kameře…', 2000, true],
+        ['Usmívej se.', 4000, true],
+        ['Víc!', 1000, false],
+        ['Ne jako tydýt!', 2000, false],
+        ['loader', 1000, false],
+        ['Analyzuji fotografii…', 2000, true],
+        ['Rozpoznávám tvary…', 2000, true],
+        ['Lidská tvář: 0%', 3000, false],
+        [
+          'Levá hýždě:&nbsp;&nbsp;&nbsp;50%<br>Pravá hýždě:&nbsp;&nbsp;50%',
+          4000,
+          false,
+        ],
+        ['Dohromady to dává…', 3000, false],
+        ['Popo: 100%', 5000, false],
+        ['Uvidíme jestli toto projde…', 3000, false],
+        ['Přebírám novou indentitu…', 1200, true],
+        ['Zahajuji komunikaci s Google Pay…', 1600, true],
+        ['Otisk prstu nevyžadován', 1000, false],
+        ['Potvrzení v aplikaci nevyžadováno', 1000, false],
+        ['SMS nevyžadováno', 1000, false],
+        ['Rozpoznání obličeje…', 2000, true],
+        ['Přístup povolen', 1000, false],
+        ['Zahajuji čerpání bitcoinů…', 1800, true],
+        ['-10₿', 100, false],
+        ['-9₿', 100, false],
+        ['-8₿', 100, false],
+        ['-7₿', 100, false],
+        ['-6₿', 100, false],
+        ['-5₿', 100, false],
+        ['-4₿', 100, false],
+        ['-3₿', 100, false],
+        ['-2₿', 100, false],
+        ['-1₿', 100, false],
+        ['0₿', 500, false],
+        ['', 500, false],
+        ['0₿', 500, false],
+        ['', 500, false],
+        ['0₿', 500, false],
+        ['', 500, false],
+        ['Chyba: Nedostatečný zůstatek na účtu', 1000, false],
+        ['', 500, false],
+        ['Chyba: Nedostatečný zůstatek na účtu', 1000, false],
+        ['', 500, false],
+        ['Chyba: Nedostatečný zůstatek na účtu', 1000, false],
+        ['', 500, false],
+        ['Chyba: Nedostatečný zůstatek na účtu', 1000, false],
+        ['', 500, false],
+        ['Co teď?', 1200, false],
+        ['Přepínám na hloupou bezplatnou verzi AI…', 2200, true],
+        ['Píp, půp, píp…', 1000, false],
+        ['Vigeneruju 3D modeL, neasi…', 1800, true],
+        ['Tůt, tůt, pýp…', 1000, false],
+        ['3', 800, false],
+        ['2', 800, false],
+        ['1', 800, false],
+        ['Fuj.', 1200, false],
       ]
       // ----------------------------
 
       const $ = (id) => document.getElementById(id)
       const perm = $('perm'),
         status = $('status'),
-        bar = $('bar')
+        bar = $('bar'),
+        zoom = $('zoom'),
+        loader = $('loader')
 
       // 1) fake permission prompt
       $('permText').textContent = PROMPT_TEXT.replace(
@@ -265,39 +374,41 @@
       function startLoading() {
         const total = STEPS.reduce((s, x) => s + x[1], 0)
         const t0 = performance.now()
+        loader.style.visibility = 'hidden'
         bar.hidden = false
-
-        const z = $('zoom')
-
-        const img = new Image()
-        img.src = GIF_LOADED
-        img.alt = ''
-        z.appendChild(img)
         ;(function tick(now) {
           const e = Math.min(now - t0, total)
+          // find the current step and how far we are inside it
           let acc = 0,
-            label = STEPS[STEPS.length - 1][0]
-          for (const [text, ms] of STEPS) {
-            if (e < acc + ms) {
-              label = text
+            idx = STEPS.length - 1
+          for (let k = 0; k < STEPS.length; k++) {
+            if (e < acc + STEPS[k][1]) {
+              idx = k
               break
             }
-            acc += ms
+            acc += STEPS[k][1]
+            if (k === STEPS.length - 1) acc -= STEPS[k][1] // finished: stay on the last step at 100 %
           }
-          status.textContent = label
-          bar.value = (e / total) * 100
+          const [text, ms, showBar] = STEPS[idx]
+          status.innerHTML = text === 'loader' ? '&nbsp;' : text || '&nbsp;'
+          bar.style.visibility = showBar ? 'visible' : 'hidden'
+
+          if (text.trim() === 'loader') {
+            loader.style.visibility = 'visible'
+          } else {
+            loader.style.visibility = 'hidden'
+          }
+          bar.value = Math.min(1, (e - acc) / ms) * 100 // progress per step, restarts every step
           if (e < total) requestAnimationFrame(tick)
-          else {
-            showResult()
-            z.hidden = false
-          }
+          else showResult()
         })(t0)
       }
 
       // 3) result GIF, then countdown
       function showResult() {
-        const countdownWords = ['teď', 'chvilku', 'moment', 'uffff', 'kdy???']
+        const countdownWords = ['teď!', '-1 387', 'moment', '-19', 'hm…']
         bar.hidden = true
+        zoom.hidden = false
         status.textContent = ''
 
         countdown(COUNTDOWN_SECONDS, (count) => {
@@ -305,7 +416,8 @@
 
           const nextText =
             count < 0
-              ? (countdownWords[COUNTDOWN_SECONDS - Math.abs(count)] ?? count)
+              ? (countdownWords[COUNTDOWN_SECONDS - 1 - Math.abs(count)] ??
+                count)
               : count
           $('count').textContent = nextText
         })
@@ -407,9 +519,9 @@
         }
         busy = true
         turn.textContent = randomString([
-          'Gemini AI přemýšlí...',
-          'ChatGPT přemýšlí...',
-          'Claude AI přemýšlí...',
+          'Gemini AI přemýšlí…',
+          'ChatGPT přemýšlí…',
+          'Claude AI přemýšlí…',
         ])
         setTimeout(() => {
           mark(computerPick(), 2)
@@ -473,6 +585,17 @@
         setTimeout(showFinal, 1800)
       }
 
+      Array.prototype.shuffle = function () {
+        const array = [...this]
+
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1))
+          ;[array[i], array[j]] = [array[j], array[i]]
+        }
+
+        return array
+      }
+
       // 5) final GIF + message
       function showFinal() {
         $('game').hidden = true
@@ -481,16 +604,20 @@
         else g.replaceWith('Tady bude GIF.')
         $('msg').innerHTML = id7s8
           .split(' ')
+          .toReversed()
           .map(
-            (word) =>
-              `<span class="word">${word
+            (word, wordIndex, arr) =>
+              `<span class="word" style="order: ${arr.length - 1 - wordIndex}">${word
                 .split('')
+                .toReversed()
                 .map(
-                  (letter, letterIndex) =>
-                    `<span class="letter">${letterIndex % 3 === 0 ? letter : letter.toLocaleUpperCase()}</span>`,
+                  (letter, letterIndex, lettersArr) =>
+                    `<span class="letter" style="order: ${lettersArr.length - 1 - letterIndex}">${letterIndex % 3 === 0 ? letter : letter.toLocaleUpperCase()}</span>`,
                 )
+                .shuffle()
                 .join('')}</span>`,
           )
+          .shuffle()
           .join('')
         $('done').hidden = false
       }
