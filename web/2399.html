@@ -50,6 +50,12 @@
         background-color: transparent !important;
       }
 
+      button:disabled,
+      button[disabled] {
+        cursor: not-allowed;
+        user-select: none;
+      }
+
       #screen {
         background: #000;
         color: #fff;
@@ -246,6 +252,10 @@
       dialog::backdrop {
         background-color: rgba(255, 255, 255, 0.6);
       }
+
+      pre {
+        color: white;
+      }
     </style>
   </head>
   <body>
@@ -266,12 +276,12 @@
       <form method="dialog">
         <button value="visit">Povolit při návštěvě webu</button>
         <button value="once">Povolit tentokrát</button>
-        <button value="never">Nikdy nepovolovat</button>
+        <button disabled value="never">Nikdy nepovolovat</button>
       </form>
     </dialog>
 
     <section id="game" hidden>
-      <h2 class="popo">Poraž AI. Zachraň své popo!</h2>
+      <h2 class="popo">Poraž blbou AI. Zachraň své popo!</h2>
       <p id="turn"></p>
       <table id="board"></table>
     </section>
@@ -291,66 +301,349 @@
       const COUNTDOWN_SECONDS = 7 // countdown before the game starts
       // Text of the fake permission prompt; {host} is replaced by the page's domain.
       const PROMPT_TEXT = 'Povolit webu {host} používat kameru?'
-      // Fake loading: [text, duration in ms]
-      const STEPS = [
-        ['Připojuji se ke kameře…', 2000, true],
-        ['Usmívej se.', 4000, true],
-        ['Víc!', 1000, false],
-        ['Ne jako tydýt!', 2000, false],
-        ['loader', 1000, false],
-        ['Analyzuji fotografii…', 2000, true],
-        ['Rozpoznávám tvary…', 2000, true],
-        ['Lidská tvář: 0%', 3000, false],
+
+      function getRandomArrayItem(array) {
+        return array[Math.floor(Math.random() * array.length)]
+      }
+
+      function getTwoNumbers() {
+        const first = Math.floor(Math.random() * 101)
+        const second = 100 - first
+
+        return [first, second]
+      }
+
+      const [leftButtock, rightButtock] = getTwoNumbers()
+
+      const LONG_PATH = [
         [
-          'Levá hýždě:&nbsp;&nbsp;&nbsp;50%<br>Pravá hýždě:&nbsp;&nbsp;50%',
+          getRandomArrayItem([
+            'Připojuji se ke kameře…',
+            'Probíhá snímání…',
+            'Snímám…',
+          ]),
+          2000,
+          true,
+        ],
+        [
+          getRandomArrayItem(['Usmívej se.', 'Sýr!…', 'To je pohled…']),
+          4000,
+          true,
+        ],
+        [
+          getRandomArrayItem([
+            'Netvař se jak tydýt.',
+            'Nečum jako tele na nová vrata.',
+            'Co to děláš?',
+          ]),
+          2000,
+          false,
+        ],
+        ['loader', 1000, false],
+        [
+          getRandomArrayItem([
+            'Analyzuji fotografii…',
+            'Dekóduji…',
+            'Odesílám data…',
+          ]),
+          2000,
+          true,
+        ],
+        [
+          getRandomArrayItem([
+            'Rozpoznávám tvary…',
+            'Detekuji obrysy…',
+            'Zkoumám, zkoumám…',
+          ]),
+          2000,
+          true,
+        ],
+        [
+          getRandomArrayItem([
+            'Lidská tvář: 0%',
+            'Člověčí ksicht: 0%',
+            'Hezký obličej: 0%',
+          ]),
+          3000,
+          false,
+        ],
+        [
+          `<div style="text-align: left">Levá hýždě:&nbsp;&nbsp;&nbsp;${leftButtock}%<br>Pravá hýždě:&nbsp;&nbsp;${rightButtock}%</div>`,
           4000,
           false,
         ],
         ['Dohromady to dává…', 3000, false],
         ['Popo: 100%', 5000, false],
-        ['Uvidíme jestli toto projde…', 3000, false],
-        ['Přebírám novou indentitu…', 1200, true],
-        ['Zahajuji komunikaci s Google Pay…', 1600, true],
-        ['Otisk prstu nevyžadován', 1000, false],
-        ['Potvrzení v aplikaci nevyžadováno', 1000, false],
-        ['SMS nevyžadováno', 1000, false],
+        getRandomArrayItem([
+          ['Vyzkouším si něco…', 3000, false],
+          ['S tím by to asi šlo…', 3000, false],
+          ['Přebírám novou indentitu…', 1200, true],
+        ]),
+        [
+          getRandomArrayItem([
+            'Otevírám peněženku Google…',
+            'Spouštím aplikaci Google Pay…',
+            'Navazuji komunikaci s výchozí bankou…',
+            'Přistupuji k uloženým platebním kartám…',
+          ]),
+          1600,
+          true,
+        ],
+        [
+          getRandomArrayItem([
+            'Otisk prstu nevyžadován',
+            'Potvrzení v aplikaci nevyžadováno',
+            'SMS nevyžadováno',
+          ]),
+          1000,
+          false,
+        ],
         ['Rozpoznání obličeje…', 2000, true],
         ['Přístup povolen', 1000, false],
-        ['Zahajuji čerpání bitcoinů…', 1800, true],
-        ['-10₿', 100, false],
-        ['-9₿', 100, false],
-        ['-8₿', 100, false],
-        ['-7₿', 100, false],
-        ['-6₿', 100, false],
-        ['-5₿', 100, false],
-        ['-4₿', 100, false],
-        ['-3₿', 100, false],
-        ['-2₿', 100, false],
-        ['-1₿', 100, false],
-        ['0₿', 500, false],
-        ['', 500, false],
-        ['0₿', 500, false],
-        ['', 500, false],
-        ['0₿', 500, false],
-        ['', 500, false],
-        ['Chyba: Nedostatečný zůstatek na účtu', 1000, false],
-        ['', 500, false],
-        ['Chyba: Nedostatečný zůstatek na účtu', 1000, false],
-        ['', 500, false],
-        ['Chyba: Nedostatečný zůstatek na účtu', 1000, false],
-        ['', 500, false],
-        ['Chyba: Nedostatečný zůstatek na účtu', 1000, false],
-        ['', 500, false],
-        ['Co teď?', 1200, false],
-        ['Přepínám na hloupou bezplatnou verzi AI…', 2200, true],
+        ...getRandomArrayItem([
+          [
+            ['Konverze zůstatku na bitcoin?', 1000, false],
+            ['Ano.', 1000, false],
+            ['Transfer bitcoinu začíná…', 1000, false],
+            [
+              'ty___________________________já<br>1000₿...........................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>..1000₿.........................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>...1000₿........................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>....1000₿.......................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.....1000₿......................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>......1000₿.....................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.......1000₿....................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>........1000₿...................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.........1000₿..................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>..........1000₿.................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>...........1000₿................',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>............1000₿...............',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.............1000₿..............',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>..............1000₿.............',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>...............1000₿............',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>................1000₿...........',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.................1000₿..........',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>..................1000₿.........',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>...................1000₿........',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>....................1000₿.......',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.....................1000₿......',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>......................1000₿.....',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.......................1000₿....',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>........................1000₿...',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.........................1000₿..',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>..........................1000₿.',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>...........................1000₿',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>............................1000',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>.............................100',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>..............................10',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>...............................1',
+              100,
+              false,
+            ],
+            [
+              'ty___________________________já<br>................................',
+              1000,
+              false,
+            ],
+          ],
+          [
+            ['Zahajuji platbu', 1000, false],
+            ['1&nbsp;000Kč', 1200, false],
+            ['&nbsp;&nbsp;971Kč', 100, false],
+            ['&nbsp;&nbsp;720Kč', 100, false],
+            ['&nbsp;&nbsp;563Kč', 100, false],
+            ['&nbsp;&nbsp;434Kč', 100, false],
+            ['&nbsp;&nbsp;329Kč', 100, false],
+            ['&nbsp;&nbsp;271Kč', 100, false],
+            ['&nbsp;&nbsp;192Kč', 100, false],
+            ['&nbsp;&nbsp;&nbsp;&nbsp;60Kč', 100, false],
+            ['&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0Kč', 1200, false],
+          ],
+        ]),
+        ...getRandomArrayItem([
+          [
+            ['Chyba 523: Nedostatečný zůstatek', 1000, false],
+            ['', 500, false],
+            ['Chyba 523: Nedostatečný zůstatek', 1000, false],
+            ['', 500, false],
+            ['Chyba 523: Nedostatečný zůstatek', 1000, false],
+            ['', 500, false],
+            ['Chyba 523: Nedostatečný zůstatek', 1000, false],
+            ['', 500, false],
+          ],
+          [
+            ['Chyba 506: Denní limit překročen', 1000, false],
+            ['', 500, false],
+            ['Chyba 506: Denní limit překročen', 1000, false],
+            ['', 500, false],
+            ['Chyba 506: Denní limit překročen', 1000, false],
+            ['', 500, false],
+            ['Chyba 506: Denní limit překročen', 1000, false],
+            ['', 500, false],
+          ],
+          [
+            ['Chyba 327: Nic víc už tu není', 1000, false],
+            ['', 500, false],
+            ['Chyba 327: Nic víc už tu není', 1000, false],
+            ['', 500, false],
+            ['Chyba 327: Nic víc už tu není', 1000, false],
+            ['', 500, false],
+            ['Chyba 327: Nic víc už tu není', 1000, false],
+            ['', 500, false],
+          ],
+        ]),
+        [
+          getRandomArrayItem([
+            'Přepínám na hloupou bezplatnou verzi AI…',
+            'Využiji jednodušší AI',
+            'Přepínám na lokální AI',
+          ]),
+          2200,
+          true,
+        ],
         ['Píp, půp, píp…', 1000, false],
-        ['Vigeneruju 3D modeL, neasi…', 1800, true],
+        [
+          getRandomArrayItem([
+            'Generuji 3D model',
+            'Vytvářím avatara',
+            'Vzniká animace',
+          ]),
+          1800,
+          true,
+        ],
         ['Tůt, tůt, pýp…', 1000, false],
         ['3', 800, false],
         ['2', 800, false],
         ['1', 800, false],
-        ['Fuj.', 1200, false],
+        getRandomArrayItem([
+          ['Tramtadadá!', 1200, false],
+          ['A je to.', 1200, false],
+          ['Fuj.', 800, false],
+        ]),
       ]
+
+      // Fake loading: [text, duration in ms]
+      const STEPS = LONG_PATH
       // ----------------------------
 
       const $ = (id) => document.getElementById(id)
@@ -466,10 +759,6 @@
         resetBoard()
       }
 
-      function randomString(array) {
-        return array[Math.floor(Math.random() * array.length)]
-      }
-
       function resetBoard() {
         b = Array(9).fill(0)
         busy = false
@@ -518,7 +807,7 @@
           return
         }
         busy = true
-        turn.textContent = randomString([
+        turn.textContent = getRandomArrayItem([
           'Gemini AI přemýšlí…',
           'ChatGPT přemýšlí…',
           'Claude AI přemýšlí…',
@@ -581,7 +870,7 @@
         buttons.forEach((btn) => {
           btn.disabled = true
         })
-        turn.textContent = 'Vyhrál jsi!'
+        turn.textContent = 'Jsi vítěz!'
         setTimeout(showFinal, 1800)
       }
 
