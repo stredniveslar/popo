@@ -18,6 +18,7 @@
       type="image/jpeg"
     />
     <link rel="preload" href="./gfx/happy.gif" as="image" type="image/gif" />
+
     <style>
       *,
       *::before,
@@ -42,7 +43,7 @@
         max-width: 32rem;
         margin: 0 auto;
         padding: 1rem;
-        background-color: #ba1b02;
+        background-color: black;
       }
       button:disabled,
       button,
@@ -55,7 +56,6 @@
         cursor: not-allowed;
         user-select: none;
       }
-
       #screen {
         background: #000;
         color: #fff;
@@ -63,25 +63,32 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         gap: 0.6rem;
         padding: 1rem;
         text-align: center;
+        overflow: auto;
         position: relative;
+        border: 1px solid gray;
+        scrollbar-width: none;
       }
-      #zoom {
-        position: absolute;
-        width: 100%;
-        height: 100%;
+      #status {
+        align-self: stretch;
+        margin: 0;
+        text-align: left;
+        white-space: pre-wrap;
+      }
+      #status:empty {
+        display: none;
+      }
+      #bar {
+        align-self: stretch;
+        margin: 0;
+        text-align: left;
+        white-space: pre;
         overflow: hidden;
       }
-      #zoom img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-      }
+
       dialog button {
         display: block;
         width: 100%;
@@ -125,7 +132,7 @@
         text-align: center;
 
         output {
-          color: #ba1b02;
+          color: black;
           padding: 0.005em 0.25em;
           background-color: white;
           text-align: center;
@@ -134,7 +141,7 @@
       }
       #turn {
         font-weight: bold;
-        color: #ba1b02;
+        color: black;
         font-family: monospace;
         font-size: 1.5rem;
         background-color: white;
@@ -142,13 +149,13 @@
       }
       h1 {
         font-size: 1.6rem;
-        color: white;
+        color: gray;
         background-color: black;
         text-transform: uppercase;
         text-decoration: wavy;
         text-align: center;
         text-decoration-line: underline;
-        text-decoration-color: white;
+        text-decoration-color: gray;
         padding: 0.25em 0.5em 0.7em;
       }
 
@@ -175,7 +182,7 @@
       }
 
       #msg .word:nth-of-type(even) .letter:nth-of-type(odd) {
-        color: #ba1b02;
+        color: black;
         background-color: white;
         text-align: left;
       }
@@ -191,7 +198,6 @@
         background-position: center center;
         background-repeat: no-repeat;
       }
-
       .popo {
         font-size: 1.25rem;
         color: black;
@@ -209,6 +215,7 @@
       }
 
       #msg {
+        margin-top: 1rem;
         direction: rtl;
       }
 
@@ -249,12 +256,34 @@
         }
       }
 
+      .loader.inline {
+        position: relative;
+        top: 0;
+        left: 0;
+        width: 1em;
+        display: inline-block;
+      }
+
       dialog::backdrop {
         background-color: rgba(255, 255, 255, 0.6);
       }
 
       pre {
         color: white;
+      }
+      #zoom {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      #zoom img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        animation: zoom 6s linear infinite;
       }
     </style>
   </head>
@@ -264,7 +293,7 @@
     <section id="cam">
       <div id="screen">
         <pre id="status"></pre>
-        <progress id="bar" max="100" value="0" hidden></progress>
+        <pre id="bar" hidden></pre>
         <div class="loader" id="loader"></div>
         <div id="zoom" hidden><img src="./gfx/holy.gif" alt="" /></div>
       </div>
@@ -301,6 +330,7 @@
       const COUNTDOWN_SECONDS = 7 // countdown before the game starts
       // Text of the fake permission prompt; {host} is replaced by the page's domain.
       const PROMPT_TEXT = 'Povolit webu {host} používat kameru?'
+      const BAR_WIDTH = 20
 
       function getRandomArrayItem(array) {
         return array[Math.floor(Math.random() * array.length)]
@@ -313,20 +343,53 @@
         return [first, second]
       }
 
+      let PREVOD_DONE = false
+
+      function simulatePrevod() {
+        const r = document.getElementById('r')
+        if (PREVOD_DONE || !r) {
+          return
+        }
+        PREVOD_DONE = true
+        const W = 15,
+          S = '1000₿',
+          N = W - S.length,
+          D = 1200,
+          delay = 0
+        const draw = (p) => {
+          const x = Math.round(N * p)
+          r.textContent = '.'.repeat(x) + S + '.'.repeat(N - x)
+        }
+        draw(0)
+        setTimeout(() => {
+          const t0 = performance.now()
+          ;(function f(now) {
+            const t = Math.min((now - t0) / D, 1)
+            draw(t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2)
+            if (t < 1) requestAnimationFrame(f)
+          })(t0)
+        }, delay)
+      }
+
       const [leftButtock, rightButtock] = getTwoNumbers()
 
+      const [navigatorMockA, navigatorMockB] = getTwoNumbers()
+
       const LONG_PATH = [
+        [`popo@SMSNG${navigatorMockB}A MINGW${navigatorMockA} ~`, 500, false],
         [
           getRandomArrayItem([
             'Připojuji se ke kameře…',
             'Probíhá snímání…',
             'Snímám…',
+            'Přístup povolen…',
+            'Pracuji…',
           ]),
           2000,
           true,
         ],
         [
-          getRandomArrayItem(['Usmívej se.', 'Sýr!…', 'To je pohled…']),
+          getRandomArrayItem(['Usmívej se!', 'Sýr!', 'Nehýbej se!', 'Pozor!']),
           4000,
           true,
         ],
@@ -335,16 +398,19 @@
             'Netvař se jak tydýt.',
             'Nečum jako tele na nová vrata.',
             'Co to děláš?',
+            'Trochu veseleji',
+            'Bů!',
+            'To je pohled…',
+            'Jak vyvoraná myš…',
           ]),
           2000,
           false,
         ],
-        ['loader', 1000, false],
         [
           getRandomArrayItem([
             'Analyzuji fotografii…',
             'Dekóduji…',
-            'Odesílám data…',
+            'Probíhá klasifikace…',
           ]),
           2000,
           true,
@@ -353,27 +419,50 @@
           getRandomArrayItem([
             'Rozpoznávám tvary…',
             'Detekuji obrysy…',
-            'Zkoumám, zkoumám…',
+            'Zkoumám…',
+            'Posuzuji…',
+            'Hodnotím…',
+            'Porovnávám…',
+            'Hledám…',
+            'Nacházím shodu…',
           ]),
           2000,
           true,
         ],
         [
           getRandomArrayItem([
-            'Lidská tvář: 0%',
-            'Člověčí ksicht: 0%',
+            'Tvář: 0%',
+            'Ksicht: 0%',
+            'Obličej: 0%',
             'Hezký obličej: 0%',
+            'Držka: 0%',
+            'Tlama: 0%',
+            'Kukadla jak zrcadla: 0%',
+            'Meloun: 0%',
+            'Hlava: 0%',
+            'Palice: 0%',
           ]),
           3000,
           false,
         ],
+        [`Levá hýždě:&nbsp;&nbsp;&nbsp;${leftButtock}%`, 2000, false],
+        [`Pravá hýždě:&nbsp;&nbsp;${rightButtock}%`, 2000, false],
         [
-          `<div style="text-align: left">Levá hýždě:&nbsp;&nbsp;&nbsp;${leftButtock}%<br>Pravá hýždě:&nbsp;&nbsp;${rightButtock}%</div>`,
-          4000,
+          getRandomArrayItem([
+            'Dohromady to dává…',
+            'Provádím výpočet…',
+            'Kalkuluji…',
+            'Extrapoluji…',
+            'Zpracovávám…',
+          ]),
+          3000,
+          true,
+        ],
+        [
+          `${getRandomArrayItem(['Popo', 'Je to popo', 'Celkové popo'])}: 100%`,
+          5000,
           false,
         ],
-        ['Dohromady to dává…', 3000, false],
-        ['Popo: 100%', 5000, false],
         getRandomArrayItem([
           ['Vyzkouším si něco…', 3000, false],
           ['S tím by to asi šlo…', 3000, false],
@@ -398,218 +487,79 @@
           1000,
           false,
         ],
-        ['Rozpoznání obličeje…', 2000, true],
-        ['Přístup povolen', 1000, false],
+        [
+          getRandomArrayItem([
+            'Probíhá rozpoznání obličeje…',
+            'Autorizuji se obličejem…',
+            'Ověření obličeje…',
+          ]),
+          2000,
+          true,
+        ],
+        [
+          getRandomArrayItem([
+            'Přístup povolen',
+            'Identita ověřena',
+            'Uživatel rozpoznán',
+          ]),
+          1000,
+          false,
+        ],
         ...getRandomArrayItem([
           [
-            ['Konverze zůstatku na bitcoin?', 1000, false],
+            ['[banka] Konverze zůstatku na bitcoin?', 1000, false],
             ['Ano.', 1000, false],
-            ['Transfer bitcoinu začíná…', 1000, false],
+            ['[banka] Transfer bitcoinu začíná…', 1000, false],
             [
-              'ty___________________________já<br>1000₿...........................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>..1000₿.........................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>...1000₿........................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>....1000₿.......................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.....1000₿......................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>......1000₿.....................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.......1000₿....................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>........1000₿...................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.........1000₿..................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>..........1000₿.................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>...........1000₿................',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>............1000₿...............',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.............1000₿..............',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>..............1000₿.............',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>...............1000₿............',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>................1000₿...........',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.................1000₿..........',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>..................1000₿.........',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>...................1000₿........',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>....................1000₿.......',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.....................1000₿......',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>......................1000₿.....',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.......................1000₿....',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>........................1000₿...',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.........................1000₿..',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>..........................1000₿.',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>...........................1000₿',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>............................1000',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>.............................100',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>..............................10',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>...............................1',
-              100,
-              false,
-            ],
-            [
-              'ty___________________________já<br>................................',
-              1000,
+              `[banka] Váš účet <span id="r">..........1000₿</span> Já`,
+              1200,
               false,
             ],
           ],
           [
-            ['Zahajuji platbu', 1000, false],
-            ['1&nbsp;000Kč', 1200, false],
-            ['&nbsp;&nbsp;971Kč', 100, false],
-            ['&nbsp;&nbsp;720Kč', 100, false],
-            ['&nbsp;&nbsp;563Kč', 100, false],
-            ['&nbsp;&nbsp;434Kč', 100, false],
-            ['&nbsp;&nbsp;329Kč', 100, false],
-            ['&nbsp;&nbsp;271Kč', 100, false],
-            ['&nbsp;&nbsp;192Kč', 100, false],
-            ['&nbsp;&nbsp;&nbsp;&nbsp;60Kč', 100, false],
-            ['&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0Kč', 1200, false],
+            ['[banka] Potvrďte změnu vlastníka účtu: Ano/Ne', 1000, false],
+            ['Ano.', 1000, false],
+            ['[banka] Provedeno.', 1200, false],
+          ],
+          [
+            ['[banka] Vybrat všechny dostupné prostředky?', 1000, false],
+            ['Ano.', 1000, false],
+            ['[banka] Provádím…', 1000, false],
+            [`[banka] Celkový zůstatek: 0,-`, 1200, false],
+            [`[banka] Děkujeme, že jste využili naše služby.`, 2200, false],
+          ],
+          [
+            ['[banka] Převod zahájen…', 1000, false],
+            ['[banka] 1&nbsp;000Kč', 1200, false],
+            ['[banka] &nbsp;&nbsp;971Kč', 100, false],
+            ['[banka] &nbsp;&nbsp;720Kč', 100, false],
+            ['[banka] &nbsp;&nbsp;563Kč', 100, false],
+            ['[banka] &nbsp;&nbsp;434Kč', 100, false],
+            ['[banka] &nbsp;&nbsp;329Kč', 100, false],
+            ['[banka] &nbsp;&nbsp;271Kč', 100, false],
+            ['[banka] &nbsp;&nbsp;192Kč', 100, false],
+            ['[banka] &nbsp;&nbsp;&nbsp;60Kč', 100, false],
+            ['[banka] &nbsp;&nbsp;&nbsp;&nbsp;0Kč', 1200, false],
           ],
         ]),
         ...getRandomArrayItem([
           [
             ['Chyba 523: Nedostatečný zůstatek', 1000, false],
-            ['', 500, false],
             ['Chyba 523: Nedostatečný zůstatek', 1000, false],
-            ['', 500, false],
             ['Chyba 523: Nedostatečný zůstatek', 1000, false],
-            ['', 500, false],
             ['Chyba 523: Nedostatečný zůstatek', 1000, false],
-            ['', 500, false],
           ],
           [
             ['Chyba 506: Denní limit překročen', 1000, false],
-            ['', 500, false],
             ['Chyba 506: Denní limit překročen', 1000, false],
-            ['', 500, false],
             ['Chyba 506: Denní limit překročen', 1000, false],
-            ['', 500, false],
             ['Chyba 506: Denní limit překročen', 1000, false],
-            ['', 500, false],
           ],
           [
             ['Chyba 327: Nic víc už tu není', 1000, false],
-            ['', 500, false],
             ['Chyba 327: Nic víc už tu není', 1000, false],
-            ['', 500, false],
             ['Chyba 327: Nic víc už tu není', 1000, false],
-            ['', 500, false],
             ['Chyba 327: Nic víc už tu není', 1000, false],
-            ['', 500, false],
           ],
         ]),
         [
@@ -626,7 +576,9 @@
           getRandomArrayItem([
             'Generuji 3D model',
             'Vytvářím avatara',
-            'Vzniká animace',
+            'Otevírám metaverse',
+            'Augmentuji realitu',
+            'Zpřístupňuji virtuální realitu',
           ]),
           1800,
           true,
@@ -638,7 +590,7 @@
         getRandomArrayItem([
           ['Tramtadadá!', 1200, false],
           ['A je to.', 1200, false],
-          ['Fuj.', 800, false],
+          ['Fuj.', 1200, false],
         ]),
       ]
 
@@ -663,12 +615,41 @@
         perm.showModal()
       }, 800)
 
+      function makeCurve() {
+        const pts = [[0, 0]]
+        let t = 0,
+          p = 0
+        while (t < 0.9) {
+          t = Math.min(0.92, t + 0.08 + Math.random() * 0.22) // stall / slow creep
+          p = Math.min(0.9, p + 0.02 + Math.random() * 0.08)
+          pts.push([t, p])
+          if (t >= 0.92) break
+          t = Math.min(0.95, t + 0.02 + Math.random() * 0.04) // sudden jump
+          p = Math.min(0.92, p + 0.12 + Math.random() * 0.3)
+          pts.push([t, p])
+        }
+        pts.push([1, 1])
+        return pts
+      }
+      function sample(curve, x) {
+        for (let i = 1; i < curve.length; i++) {
+          if (x <= curve[i][0]) {
+            const [t0, p0] = curve[i - 1],
+              [t1, p1] = curve[i]
+            return p0 + (p1 - p0) * ((x - t0) / (t1 - t0 || 1))
+          }
+        }
+        return 1
+      }
       // 2) fake loading
       function startLoading() {
         const total = STEPS.reduce((s, x) => s + x[1], 0)
         const t0 = performance.now()
-        loader.style.visibility = 'hidden'
         bar.hidden = false
+        loader.hidden = true
+        const lines = []
+        const curves = STEPS.map(makeCurve)
+        let last = -1
         ;(function tick(now) {
           const e = Math.min(now - t0, total)
           // find the current step and how far we are inside it
@@ -683,15 +664,28 @@
             if (k === STEPS.length - 1) acc -= STEPS[k][1] // finished: stay on the last step at 100 %
           }
           const [text, ms, showBar] = STEPS[idx]
-          status.innerHTML = text === 'loader' ? '&nbsp;' : text || '&nbsp;'
-          bar.style.visibility = showBar ? 'visible' : 'hidden'
-
-          if (text.trim() === 'loader') {
-            loader.style.visibility = 'visible'
-          } else {
-            loader.style.visibility = 'hidden'
+          if (idx !== last) {
+            // new step: add a new line, keep the old ones
+            if (lines.length) lines[lines.length - 1] += ' '
+            lines.push('> ' + text)
+            last = idx
+            status.innerHTML = lines.join('\n')
           }
-          bar.value = Math.min(1, (e - acc) / ms) * 100 // progress per step, restarts every step
+          bar.style.visibility = showBar ? 'visible' : 'hidden'
+          const pct = Math.round(
+            sample(curves[idx], Math.min(1, (e - acc) / ms)) * 100,
+          ) // per step, restarts every step
+          const full = Math.round((pct / 100) * BAR_WIDTH)
+          bar.textContent =
+            '[' +
+            '█'.repeat(full) +
+            '░'.repeat(BAR_WIDTH - full) +
+            '] ' +
+            String(pct).padStart(3) +
+            '%'
+          const scr = $('screen')
+          scr.scrollTop = scr.scrollHeight // keep the newest line and the bar in view
+          simulatePrevod()
           if (e < total) requestAnimationFrame(tick)
           else showResult()
         })(t0)
@@ -753,7 +747,6 @@
       const winLine = (bd, p) => LINES.find((l) => l.every((i) => bd[i] === p))
 
       function startGame() {
-        document.body.classList = 'mrtvice'
         $('cam').hidden = true
         $('game').hidden = false
         resetBoard()
