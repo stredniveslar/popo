@@ -2,8 +2,17 @@
 <html lang="cs">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sůšovo popo #2399</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0e0510" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap"
+    />
     <link rel="preload" href="./gfx/holy.gif" as="image" type="image/gif" />
     <link
       rel="preload"
@@ -18,223 +27,194 @@
       type="image/jpeg"
     />
     <link rel="preload" href="./gfx/happy.gif" as="image" type="image/gif" />
+    <title>Sůšovo popo #2399</title>
 
     <style>
+      /* ============================================================
+         Sůšovo popo #2399 — mobile-first styl
+         Motiv: hledáček kamery + „riso“ posunutý růžový stín
+         ============================================================ */
+      :root {
+        color-scheme: dark;
+        --ink: #0e0510;
+        --screen: #060208;
+        --panel: #1b0d1f;
+        --cream: #fff1e6;
+        --peach: #ffb89a;
+        --hot: #ff2e7e;
+        --dim: #a8949f;
+        --line: rgba(255, 241, 230, 0.18);
+        --offset: 0.3rem 0.3rem 0 var(--hot);
+        --display:
+          'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont,
+          'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        --mono:
+          ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
+          monospace;
+      }
+
       *,
       *::before,
       *::after {
         box-sizing: border-box;
       }
-      html {
-        font-family:
-          system-ui,
-          -apple-system,
-          BlinkMacSystemFont,
-          'Segoe UI',
-          Roboto,
-          Oxygen,
-          Ubuntu,
-          Cantarell,
-          'Open Sans',
-          'Helvetica Neue',
-          sans-serif;
-      }
-      body {
-        max-width: 32rem;
-        margin: 0 auto;
-        padding: 1rem;
-        background-color: black;
-      }
-      button:disabled,
-      button,
-      button[disabled] {
-        background-color: transparent !important;
+      [hidden] {
+        display: none !important;
       }
 
-      button:disabled,
-      button[disabled] {
+      html {
+        font-family: var(--display);
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        background-color: var(--ink);
+        background-image: radial-gradient(
+          120% 55% at 50% -8%,
+          rgba(255, 46, 126, 0.3),
+          transparent 65%
+        );
+        background-repeat: no-repeat;
+        min-height: 100%;
+      }
+      body {
+        margin: 0 auto;
+        min-height: 100dvh;
+        max-width: 30rem;
+        display: flex;
+        flex-direction: column;
+        padding: max(1rem, env(safe-area-inset-top))
+          max(1rem, env(safe-area-inset-right))
+          max(1.75rem, env(safe-area-inset-bottom))
+          max(1rem, env(safe-area-inset-left));
+        color: var(--cream);
+        font-size: 1rem;
+        line-height: 1.4;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        background: var(--hot);
+        color: var(--cream);
+      }
+      :focus-visible {
+        outline: 3px solid var(--peach);
+        outline-offset: 3px;
+      }
+
+      h1 {
+        margin: 0.25rem 0 1.25rem;
+        font-family: var(--display);
+        font-size: clamp(2rem, 11.5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+        color: var(--cream);
+        text-shadow: 0.05em 0.05em 0 var(--hot);
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      button:disabled {
         cursor: not-allowed;
         user-select: none;
       }
+      pre {
+        margin: 0;
+        color: var(--cream);
+      }
+
+      /* ---------- 1) Kamera / hledáček ---------- */
+      #cam {
+        position: relative;
+      }
+
       #screen {
-        background: #000;
-        color: #fff;
-        aspect-ratio: 4 / 3;
+        --br: var(--peach);
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: flex-start;
-        gap: 0.6rem;
-        padding: 1rem;
+        gap: 0;
+        aspect-ratio: 5 / 6;
+        max-height: 80svh;
+        min-height: 20rem;
+        padding: 1.5rem 1.25rem 1.25rem;
         text-align: center;
         overflow: auto;
-        position: relative;
-        border: 1px solid gray;
         scrollbar-width: none;
+        color: var(--cream);
+        border: 1px solid var(--line);
+        border-radius: 1.25rem;
+        /* rohy hledáčku + scanlines + vinětace (background nescrolluje s obsahem) */
+        background:
+          linear-gradient(var(--br), var(--br)) left 10px top 10px / 22px 2px
+            no-repeat,
+          linear-gradient(var(--br), var(--br)) left 10px top 10px / 2px 22px
+            no-repeat,
+          linear-gradient(var(--br), var(--br)) right 10px top 10px / 22px 2px
+            no-repeat,
+          linear-gradient(var(--br), var(--br)) right 10px top 10px / 2px 22px
+            no-repeat,
+          linear-gradient(var(--br), var(--br)) left 10px bottom 10px / 22px 2px
+            no-repeat,
+          linear-gradient(var(--br), var(--br)) left 10px bottom 10px / 2px 22px
+            no-repeat,
+          linear-gradient(var(--br), var(--br)) right 10px bottom 10px / 22px
+            2px no-repeat,
+          linear-gradient(var(--br), var(--br)) right 10px bottom 10px / 2px
+            22px no-repeat,
+          repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.035) 0 1px,
+            transparent 1px 3px
+          ),
+          radial-gradient(
+            ellipse at center,
+            transparent 55%,
+            rgba(0, 0, 0, 0.6)
+          ),
+          var(--screen);
       }
-      #status {
+      #status,
+      #bar {
+        flex: none;
         align-self: stretch;
         margin: 0;
         text-align: left;
+        font-family: var(--mono);
+        font-size: clamp(0.8rem, 3.7vw, 0.95rem);
+        line-height: 1.55;
+      }
+      #status {
         white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
       #status:empty {
         display: none;
       }
       #bar {
-        align-self: stretch;
-        margin: 0;
-        text-align: left;
         white-space: pre;
         overflow: hidden;
+        color: var(--cream);
+        font-variant-numeric: tabular-nums;
       }
 
-      dialog button {
-        display: block;
-        width: 100%;
-        margin: 0.5rem 0 0;
-        padding: 0.5rem;
-      }
-      table {
-        margin: 1rem auto;
-        border-spacing: 0.4rem;
-      }
-
-      td {
-        background-color: rgba(0, 0, 0, 0.5);
-      }
-
-      td button {
-        width: 5rem;
-        height: 5rem;
-        padding: 0;
-        font-size: 2.5rem;
-        background-color: transparent !important;
-        border: 5px solid white;
-      }
-
-      td button:disabled {
-        background-color: transparent !important;
-      }
-      td button img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-      }
-      #done img {
-        max-width: 100%;
-        height: auto;
-      }
-      #countdown {
-        font-weight: bold;
-        font-size: 2.5rem;
-        color: white;
-        text-align: center;
-
-        output {
-          color: black;
-          padding: 0.005em 0.25em;
-          background-color: white;
-          text-align: center;
-          font-variant-numeric: tabular-nums;
-        }
-      }
-      #turn {
-        font-weight: bold;
-        color: black;
-        font-family: monospace;
-        font-size: 1.5rem;
-        background-color: white;
-        padding: 1em;
-      }
-      h1 {
-        font-size: 1.6rem;
-        color: gray;
-        background-color: black;
-        text-transform: uppercase;
-        text-decoration: wavy;
-        text-align: center;
-        text-decoration-line: underline;
-        text-decoration-color: gray;
-        padding: 0.25em 0.5em 0.7em;
-      }
-
-      #board button[disabled] {
-        color: white;
-      }
-
-      #msg {
-        font-size: 2rem;
-        line-height: 0.85;
-        font-weight: 900;
-        text-align: center;
-        margin-top: 0;
-      }
-
-      #msg .word .letter {
-        display: inline-block;
-        color: rgba(255, 255, 255, 0.6);
-      }
-
-      #msg .word .letter:nth-of-type(even) {
-        color: white;
-        text-align: right;
-      }
-
-      #msg .word:nth-of-type(even) .letter:nth-of-type(odd) {
-        color: black;
-        background-color: white;
-        text-align: left;
-      }
-
-      #msg .word {
-        margin-right: 0.45em;
-      }
-
-      #board {
-        background-image: url('./gfx/sobeslavska-2399.jpg');
-        background-size: cover;
-        background-color: black;
-        background-position: center center;
-        background-repeat: no-repeat;
-      }
-      .popo {
-        font-size: 1.25rem;
-        color: black;
-        background-color: white;
-        text-align: center;
-        padding: 1em 0.5em;
-        border: 5px dashed black;
-      }
-      #msg,
-      .word {
-        display: flex;
-        flex-wrap: wrap;
-        flex-direction: row-reverse;
-        unicode-bidi: bidi-override;
-      }
-
-      #msg {
-        margin-top: 1rem;
-        direction: rtl;
-      }
-
-      .word {
-        margin-left: 0;
-        display: inline-flex;
-        flex-direction: row-reverse;
-      }
-      /* HTML: <div class="loader"></div> */
       .loader {
-        position: absolute;
-        top: 40%;
-        left: 44%;
-        width: 50px;
         --b: 8px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        width: 3.25rem;
         aspect-ratio: 1;
         border-radius: 50%;
         padding: 1px;
-        background: conic-gradient(#0000 10%, white) content-box;
+        background: conic-gradient(#0000 10%, var(--hot)) content-box;
         -webkit-mask:
           repeating-conic-gradient(
             #0000 0deg,
@@ -255,35 +235,360 @@
           transform: rotate(1turn);
         }
       }
-
       .loader.inline {
         position: relative;
         top: 0;
         left: 0;
+        translate: none;
         width: 1em;
         display: inline-block;
       }
 
-      dialog::backdrop {
-        background-color: rgba(255, 255, 255, 0.6);
-      }
-
-      pre {
-        color: white;
-      }
+      /* výsledné GIF s pomalým přiblížením */
       #zoom {
-        position: relative;
-        width: 100%;
-        height: 100%;
+        position: absolute;
+        inset: 0;
         overflow: hidden;
+        border-radius: inherit;
       }
       #zoom img {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
-        object-fit: contain;
-        animation: zoom 6s linear infinite;
+        object-fit: contain; /* změň na cover pro výplň celého hledáčku */
+        animation: zoom 8s ease-in forwards;
+      }
+      @keyframes zoom {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(2);
+        }
+      }
+
+      #countdown {
+        margin: 1.5rem 0 0;
+        text-align: center;
+        font-family: var(--display);
+        font-weight: 800;
+        font-size: clamp(1.9rem, 10vw, 3rem);
+        line-height: 1;
+        color: var(--cream);
+      }
+      #countdown output {
+        display: inline-block;
+        min-width: 2.2em;
+        padding: 0.12em 0.45em 0.16em;
+        color: var(--ink);
+        background: var(--peach);
+        border-radius: 0.5rem;
+        box-shadow: var(--offset);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        rotate: -2deg;
+      }
+
+      /* ---------- falešné povolení kamery ---------- */
+      dialog {
+        width: calc(100% - 2rem);
+        max-width: 24rem;
+        margin: auto auto max(1rem, env(safe-area-inset-bottom));
+        padding: 1.5rem 1.25rem 1.25rem;
+        border: 0;
+        border-radius: 1.75rem;
+        background: #f8f3f6;
+        color: #1d1220;
+        box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.55);
+      }
+      dialog[open] {
+        animation: sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes sheet {
+        from {
+          opacity: 0;
+          translate: 0 1.25rem;
+        }
+      }
+      dialog::backdrop {
+        background-color: rgba(8, 2, 10, 0.72);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+      }
+      #permText {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 600;
+        line-height: 1.3;
+        text-wrap: balance;
+      }
+      dialog form {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1.25rem 0 0;
+      }
+      dialog button {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0.85rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1d1220;
+        border: 1.5px solid #cfc3cb;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      dialog button:first-child {
+        color: #fff;
+        background: #1d1220;
+        border-color: #1d1220;
+      }
+      dialog button:disabled {
+        color: #9a8b95;
+        border-color: #e2d9df;
+        cursor: not-allowed;
+      }
+      dialog button:focus-visible {
+        outline-color: #4285f4;
+      }
+
+      dialog button {
+        min-height: 3rem;
+        padding: 0.8rem 1rem;
+        color: #174ea6;
+        border: 1px solid #c4c7c5;
+        border-radius: 999px;
+        background: transparent;
+        font-size: 0.95rem;
+        font-weight: 500;
+      }
+
+      dialog button:first-child {
+        color: #fff;
+        border-color: #1a73e8;
+        background: #1a73e8;
+      }
+
+      dialog button:disabled {
+        color: #9aa0a6;
+        border-color: #dadce0;
+      }
+
+      :focus-visible {
+        outline: 2px solid #4285f4;
+        outline-offset: 3px;
+      }
+
+      /* ---------- 2) Hra ---------- */
+      #game {
+        display: grid;
+        gap: 1.25rem;
+      }
+      .popo {
+        margin: 0 0 0.3rem;
+        padding: 1.1rem 1.15rem 1.25rem;
+        font-family: var(--display);
+        font-size: clamp(1.6rem, 8.2vw, 2.4rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+        color: var(--ink);
+        background: var(--peach);
+        border-radius: 1.5rem 1.5rem 1.5rem 0.35rem;
+        box-shadow: var(--offset);
+      }
+      #turn {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-height: 3.25rem;
+        margin: 0;
+        padding: 0.7rem 1.1rem;
+        font-family: var(--mono);
+        font-size: clamp(0.95rem, 4.2vw, 1.1rem);
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--cream);
+        border-radius: 999px;
+      }
+      #turn::before {
+        content: '';
+        flex: none;
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 50%;
+        background: var(--hot);
+        animation: rec 1.4s steps(2, jump-none) infinite;
+      }
+
+      #board {
+        width: 100%;
+        margin: 0;
+        border-spacing: 0.55rem;
+        border: 1px solid var(--line);
+        border-radius: 1.5rem;
+        background-image: url('./gfx/sobeslavska-2399.jpg');
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-color: var(--panel);
+      }
+      #board td {
+        width: 33.333%;
+        padding: 0;
+        border-radius: 1rem;
+        background-color: rgba(14, 5, 16, 0.58);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+      }
+      td button {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        padding: 0;
+        overflow: hidden;
+        font-family: var(--display);
+        font-size: clamp(2.25rem, 15vw, 4.25rem);
+        font-weight: 800;
+        line-height: 1;
+        color: var(--hot);
+        background: transparent;
+        border: 2px solid rgba(255, 241, 230, 0.7);
+        border-radius: 1rem;
+        cursor: pointer;
+        transition:
+          transform 0.12s ease,
+          border-color 0.12s ease;
+      }
+      td button:not(:disabled):active {
+        transform: scale(0.95);
+      }
+      @media (hover: hover) {
+        td button:not(:disabled):hover {
+          border-color: var(--peach);
+        }
+      }
+      #board button:disabled {
+        color: var(--hot);
+        cursor: default;
+      }
+      td button img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      /* vítězná čára (JS nastavuje inline background: gold) */
+      #board button[style*='gold'] {
+        z-index: 1;
+        background-color: var(--hot) !important;
+        border-color: var(--cream);
+        box-shadow:
+          0 0 0 3px var(--hot),
+          0 0 1.5rem rgba(255, 46, 126, 0.75);
+        animation: win 0.5s ease-out 2;
+      }
+      @keyframes win {
+        50% {
+          scale: 1.08;
+        }
+      }
+
+      /* ---------- 3) Závěr ---------- */
+      #done {
+        display: grid;
+        gap: 1.5rem;
+      }
+      #done img {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 1.25rem;
+        box-shadow: var(--offset);
+      }
+
+      #msg {
+        margin: 0;
+        padding: 1.25rem 1.15rem 1.35rem;
+        font-family: var(--display);
+        font-size: clamp(1.4rem, 6.6vw, 1.95rem);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 1.5rem;
+        /* obrácené pořadí slov i písmen řeší flex + order z JS */
+        display: flex;
+        flex-wrap: wrap;
+        flex-direction: row-reverse;
+        direction: rtl;
+        unicode-bidi: bidi-override;
+        row-gap: 0.32em;
+      }
+      .word {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        flex-wrap: wrap;
+        unicode-bidi: bidi-override;
+        margin-left: 0;
+        margin-right: 0.45em;
+      }
+      #msg .word .letter {
+        display: inline-block;
+        color: rgba(255, 241, 230, 0.6);
+      }
+      #msg .word .letter:nth-of-type(even) {
+        color: var(--cream);
+        text-align: right;
+      }
+
+      #msg .word:nth-of-type(odd) .letter:nth-of-type(even) {
+        color: var(--peach);
+        background-color: var(--ink);
+        text-align: left;
+      }
+
+      #msg .word:nth-of-type(even) .letter:nth-of-type(odd) {
+        color: var(--ink);
+        background-color: var(--peach);
+        text-align: left;
+      }
+
+      #msg .word:nth-of-type(odd) .letter:nth-of-type(even) {
+        color: var(--peach);
+        border: 1px solid var(--peach);
+      }
+
+      /* ---------- větší displeje ---------- */
+      @media (min-width: 40rem) {
+        body {
+          max-width: 34rem;
+          padding-top: max(2.5rem, env(safe-area-inset-top));
+        }
+        h1 {
+          margin-bottom: 1.75rem;
+        }
+        #screen {
+          aspect-ratio: 4 / 3;
+        }
+        dialog {
+          margin: auto;
+        }
+        #board {
+          border-spacing: 0.7rem;
+        }
+      }
+      @media (min-width: 48rem) {
+        body {
+          justify-content: center;
+        }
       }
     </style>
   </head>
@@ -316,7 +621,7 @@
     </section>
 
     <section id="done" hidden>
-      <img id="gif3" alt="Sůšovo popo #2399" width="500" height="281" />
+      <img id="gif3" src="./gfx/happy.gif" alt="" width="500" height="281" />
       <p id="msg"></p>
     </section>
 
@@ -678,8 +983,8 @@
           const full = Math.round((pct / 100) * BAR_WIDTH)
           bar.textContent =
             '[' +
-            '█'.repeat(full) +
-            '░'.repeat(BAR_WIDTH - full) +
+            '■'.repeat(full) +
+            '□'.repeat(BAR_WIDTH - full) +
             '] ' +
             String(pct).padStart(3) +
             '%'
@@ -783,7 +1088,7 @@
           img.alt = 'Tvůj tah'
           btn.appendChild(img)
         } else {
-          btn.textContent = '✕'
+          btn.textContent = '🚽'
         }
       }
 
@@ -881,9 +1186,6 @@
       // 5) final GIF + message
       function showFinal() {
         $('game').hidden = true
-        const g = $('gif3')
-        if (GIF_FINAL) g.src = GIF_FINAL
-        else g.replaceWith('Tady bude GIF.')
         $('msg').innerHTML = id7s8
           .split(' ')
           .toReversed()
