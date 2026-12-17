@@ -656,7 +656,7 @@
           return
         }
         PREVOD_DONE = true
-        const W = 15,
+        const W = 14,
           S = '1000₿',
           N = W - S.length,
           D = 1200,
@@ -687,8 +687,8 @@
             'Připojuji se ke kameře…',
             'Probíhá snímání…',
             'Snímám…',
-            'Přístup povolen…',
-            'Pracuji…',
+            'Zpracovávám obraz…',
+            'Vyletí ptáček…',
           ]),
           2000,
           true,
@@ -747,11 +747,11 @@
             'Hlava: 0%',
             'Palice: 0%',
           ]),
-          3000,
+          1500,
           false,
         ],
-        [`Levá hýždě:&nbsp;&nbsp;&nbsp;${leftButtock}%`, 2000, false],
-        [`Pravá hýždě:&nbsp;&nbsp;${rightButtock}%`, 2000, false],
+        [`Levá hýždě:&nbsp;&nbsp;&nbsp;${leftButtock}%`, 1200, false],
+        [`Pravá hýždě:&nbsp;&nbsp;${rightButtock}%`, 1000, false],
         [
           getRandomArrayItem([
             'Dohromady to dává…',
@@ -765,12 +765,12 @@
         ],
         [
           `${getRandomArrayItem(['Popo', 'Je to popo', 'Celkové popo'])}: 100%`,
-          5000,
+          2000,
           false,
         ],
         getRandomArrayItem([
-          ['Vyzkouším si něco…', 3000, false],
-          ['S tím by to asi šlo…', 3000, false],
+          ['Vyzkouším si něco…', 1200, false],
+          ['S tím by to asi šlo…', 1400, false],
           ['Přebírám novou indentitu…', 1200, true],
         ]),
         [
@@ -815,11 +815,7 @@
             ['[banka] Konverze zůstatku na bitcoin?', 1000, false],
             ['Ano.', 1000, false],
             ['[banka] Transfer bitcoinu začíná…', 1000, false],
-            [
-              `[banka] Váš účet <span id="r">..........1000₿</span> Já`,
-              1200,
-              false,
-            ],
+            [`[banka] <span id="r">.........1000₿</span> Já`, 1200, false],
           ],
           [
             ['[banka] Potvrďte změnu vlastníka účtu: Ano/Ne', 1000, false],
@@ -827,7 +823,7 @@
             ['[banka] Provedeno.', 1200, false],
           ],
           [
-            ['[banka] Vybrat všechny dostupné prostředky?', 1000, false],
+            ['[banka] Převést všechny dostupné prostředky?', 1000, false],
             ['Ano.', 1000, false],
             ['[banka] Provádím…', 1000, false],
             [`[banka] Celkový zůstatek: 0,-`, 1200, false],
@@ -1109,6 +1105,7 @@
           'Gemini AI přemýšlí…',
           'ChatGPT přemýšlí…',
           'Claude AI přemýšlí…',
+          'Copilot AI přemýšlí…',
         ])
         setTimeout(() => {
           mark(computerPick(), 2)
@@ -1117,7 +1114,7 @@
             redo()
             return
           }
-          turn.textContent = 'Jsi na tahu.'
+          turn.textContent = 'Jsi na tahu. Táhni!!!'
         }, 1500)
       }
 
@@ -1168,7 +1165,7 @@
         buttons.forEach((btn) => {
           btn.disabled = true
         })
-        turn.textContent = 'Jsi vítěz!'
+        turn.textContent = 'Jsi vítěz!!!'
         setTimeout(showFinal, 1800)
       }
 
