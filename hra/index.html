@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Stát, město, jméno…</title>
+    <meta name="theme-color" content="#111111" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fff;
+        --bar: #111;
+        --text: #111;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          'Open Sans',
+          'Helvetica Neue',
+          sans-serif;
+        font-size: 16px;
+        line-height: 1.3;
+        color: var(--text);
+        background: var(--bg);
+      }
+      main {
+        max-width: 520px;
+        margin: auto;
+        padding: calc(4px + env(safe-area-inset-top)) 4px
+          calc(64px + env(safe-area-inset-bottom));
+      }
+      .cat {
+        --c: hsl(var(--h) 70% 34%);
+        --on: #fff;
+        --card: hsl(var(--h) 80% 93%);
+        --field: #fff;
+        --btn: hsl(var(--h) 65% 83%);
+        background: var(--card);
+        padding: 4px;
+        margin-bottom: 3px;
+        display: grid;
+        grid-template-columns: 6.5em 1fr;
+        align-items: center;
+        gap: 4px;
+      }
+      label {
+        font-weight: 700;
+        color: var(--c);
+        white-space: nowrap;
+      }
+      input,
+      button {
+        border: 0;
+        border-radius: 0;
+        font: inherit;
+        color: inherit;
+      }
+      input {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        padding: 0 8px;
+        background: var(--field);
+      }
+      .pts {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+      button {
+        min-width: 44px;
+        min-height: 44px;
+        font-weight: 700;
+        background: var(--btn);
+        touch-action: manipulation;
+      }
+      button:active {
+        opacity: 0.7;
+      }
+      .pts button[aria-pressed='true'] {
+        background: var(--c);
+        color: var(--on);
+      }
+      input:focus-visible,
+      button:focus-visible {
+        outline: 3px solid var(--c, #06c);
+        outline-offset: -3px;
+      }
+      footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--bar);
+        color: #fff;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      }
+      footer > div {
+        max-width: 520px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sum {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+        gap: 0;
+        justify-content: space-between;
+      }
+      #next {
+        color: white;
+        border-radius: 5px;
+        background: #6bfb3f;
+        text-shadow: #000 1px 1px 0;
+        background: radial-gradient(
+          circle,
+          rgba(107, 251, 63, 1) 0%,
+          rgba(252, 228, 70, 1) 100%
+        );
+        padding: 0 16px;
+      }
+      details {
+        margin: 8px 4px;
+      }
+      summary {
+        min-height: 44px;
+        line-height: 44px;
+      }
+      #reset {
+        border-radius: 5px;
+        width: 100%;
+        color: #fff;
+        text-shadow: 0 1px 3px #000a;
+        background: #3f5efb;
+        background: radial-gradient(
+          circle,
+          rgba(63, 94, 251, 1) 0%,
+          rgba(252, 70, 107, 1) 100%
+        );
+      }
+      .cat:nth-child(1) {
+        --h: 222;
+      }
+      .cat:nth-child(2) {
+        --h: 265;
+      }
+      .cat:nth-child(3) {
+        --h: 330;
+      }
+      .cat:nth-child(4) {
+        --h: 12;
+      }
+      .cat:nth-child(5) {
+        --h: 32;
+      }
+      .cat:nth-child(6) {
+        --h: 145;
+      }
+      .cat:nth-child(7) {
+        --h: 188;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000;
+          --bar: #222;
+          --text: #fff;
+        }
+        .cat {
+          --c: hsl(var(--h) 85% 74%);
+          --on: #000;
+          --card: hsl(var(--h) 30% 14%);
+          --field: #000;
+          --btn: hsl(var(--h) 30% 27%);
+        }
+      }
+      #qr {
+        background: #fff;
+        color: #111;
+        padding: 0 10px;
+      }
+      dialog {
+        border: 0;
+        padding: 16px;
+        width: min(92vw, 360px);
+        background: #fff;
+        color: #111;
+        text-align: center;
+      }
+      dialog::backdrop {
+        background: #000c;
+      }
+      dialog img {
+        display: block;
+        width: 100%;
+      }
+      dialog button {
+        width: 100%;
+        background: #111;
+        color: #fff;
+      }
+      .cat > label > span {
+        font-size: 1.4rem;
+      }
+      details:has(#history:empty) {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form id="cats"></form>
+      <details>
+        <summary>Předchozí kola</summary>
+        <ol id="history"></ol>
+      </details>
+      <button id="reset">Začít novou hru</button>
+    </main>
+    <footer>
+      <div>
+        <div class="sum" aria-live="polite">
+          <span id="round"></span><span>Celkem: <b id="total">0</b></span>
+        </div>
+        <button type="button" id="qr" aria-label="Sdílet hru QR kódem">
+          <img src="./qr.png" width="24" height="24" alt="" />
+        </button>
+        <button id="next">Další kolo</button>
+      </div>
+    </footer>
+    <dialog id="share" aria-label="Sdílet hru">
+      <img
+        src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4KPHN2ZyB3aWR0aD0iMTExbW0iIGhlaWdodD0iMTExbW0iIHZlcnNpb249IjEuMSIgdmlld0JveD0iMCAwIDExMSAxMTEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTEyLDEySDE1VjE1SDEyek0xNSwxMkgxOFYxNUgxNXpNMTgsMTJIMjFWMTVIMTh6TTIxLDEySDI0VjE1SDIxek0yNCwxMkgyN1YxNUgyNHpNMjcsMTJIMzBWMTVIMjd6TTMwLDEySDMzVjE1SDMwek00MiwxMkg0NVYxNUg0MnpNNDUsMTJINDhWMTVINDV6TTQ4LDEySDUxVjE1SDQ4ek01MSwxMkg1NFYxNUg1MXpNNTcsMTJINjBWMTVINTd6TTY2LDEySDY5VjE1SDY2ek02OSwxMkg3MlYxNUg2OXpNNzIsMTJINzVWMTVINzJ6TTc4LDEySDgxVjE1SDc4ek04MSwxMkg4NFYxNUg4MXpNODQsMTJIODdWMTVIODR6TTg3LDEySDkwVjE1SDg3ek05MCwxMkg5M1YxNUg5MHpNOTMsMTJIOTZWMTVIOTN6TTk2LDEySDk5VjE1SDk2ek0xMiwxNUgxNVYxOEgxMnpNMzAsMTVIMzNWMThIMzB6TTQ1LDE1SDQ4VjE4SDQ1ek01MSwxNUg1NFYxOEg1MXpNNTQsMTVINTdWMThINTR6TTU3LDE1SDYwVjE4SDU3ek02MCwxNUg2M1YxOEg2MHpNNjMsMTVINjZWMThINjN6TTc4LDE1SDgxVjE4SDc4ek05NiwxNUg5OVYxOEg5NnpNMTIsMThIMTVWMjFIMTJ6TTE4LDE4SDIxVjIxSDE4ek0yMSwxOEgyNFYyMUgyMXpNMjQsMThIMjdWMjFIMjR6TTMwLDE4SDMzVjIxSDMwek0zNiwxOEgzOVYyMUgzNnpNNDgsMThINTFWMjFINDh6TTUxLDE4SDU0VjIxSDUxek02MCwxOEg2M1YyMUg2MHpNNjksMThINzJWMjFINjl6TTcyLDE4SDc1VjIxSDcyek03OCwxOEg4MVYyMUg3OHpNODQsMThIODdWMjFIODR6TTg3LDE4SDkwVjIxSDg3ek05MCwxOEg5M1YyMUg5MHpNOTYsMThIOTlWMjFIOTZ6TTEyLDIxSDE1VjI0SDEyek0xOCwyMUgyMVYyNEgxOHpNMjEsMjFIMjRWMjRIMjF6TTI0LDIxSDI3VjI0SDI0ek0zMCwyMUgzM1YyNEgzMHpNMzYsMjFIMzlWMjRIMzZ6TTM5LDIxSDQyVjI0SDM5ek00MiwyMUg0NVYyNEg0MnpNNTQsMjFINTdWMjRINTR6TTYzLDIxSDY2VjI0SDYzek02OSwyMUg3MlYyNEg2OXpNNzgsMjFIODFWMjRINzh6TTg0LDIxSDg3VjI0SDg0ek04NywyMUg5MFYyNEg4N3pNOTAsMjFIOTNWMjRIOTB6TTk2LDIxSDk5VjI0SDk2ek0xMiwyNEgxNVYyN0gxMnpNMTgsMjRIMjFWMjdIMTh6TTIxLDI0SDI0VjI3SDIxek0yNCwyNEgyN1YyN0gyNHpNMzAsMjRIMzNWMjdIMzB6TTM2LDI0SDM5VjI3SDM2ek00MiwyNEg0NVYyN0g0MnpNNDUsMjRINDhWMjdINDV6TTQ4LDI0SDUxVjI3SDQ4ek02MywyNEg2NlYyN0g2M3pNNjYsMjRINjlWMjdINjZ6TTY5LDI0SDcyVjI3SDY5ek03OCwyNEg4MVYyN0g3OHpNODQsMjRIODdWMjdIODR6TTg3LDI0SDkwVjI3SDg3ek05MCwyNEg5M1YyN0g5MHpNOTYsMjRIOTlWMjdIOTZ6TTEyLDI3SDE1VjMwSDEyek0zMCwyN0gzM1YzMEgzMHpNMzYsMjdIMzlWMzBIMzZ6TTM5LDI3SDQyVjMwSDM5ek00MiwyN0g0NVYzMEg0MnpNNDUsMjdINDhWMzBINDV6TTU3LDI3SDYwVjMwSDU3ek02MCwyN0g2M1YzMEg2MHpNNjYsMjdINjlWMzBINjZ6TTc4LDI3SDgxVjMwSDc4ek05NiwyN0g5OVYzMEg5NnpNMTIsMzBIMTVWMzNIMTJ6TTE1LDMwSDE4VjMzSDE1ek0xOCwzMEgyMVYzM0gxOHpNMjEsMzBIMjRWMzNIMjF6TTI0LDMwSDI3VjMzSDI0ek0yNywzMEgzMFYzM0gyN3pNMzAsMzBIMzNWMzNIMzB6TTM2LDMwSDM5VjMzSDM2ek00MiwzMEg0NVYzM0g0MnpNNDgsMzBINTFWMzNINDh6TTU0LDMwSDU3VjMzSDU0ek02MCwzMEg2M1YzM0g2MHpNNjYsMzBINjlWMzNINjZ6TTcyLDMwSDc1VjMzSDcyek03OCwzMEg4MVYzM0g3OHpNODEsMzBIODRWMzNIODF6TTg0LDMwSDg3VjMzSDg0ek04NywzMEg5MFYzM0g4N3pNOTAsMzBIOTNWMzNIOTB6TTkzLDMwSDk2VjMzSDkzek05NiwzMEg5OVYzM0g5NnpNMzYsMzNIMzlWMzZIMzZ6TTM5LDMzSDQyVjM2SDM5ek00MiwzM0g0NVYzNkg0MnpNNTQsMzNINTdWMzZINTR6TTU3LDMzSDYwVjM2SDU3ek02OSwzM0g3MlYzNkg2OXpNMTIsMzZIMTVWMzlIMTJ6TTE4LDM2SDIxVjM5SDE4ek0yMSwzNkgyNFYzOUgyMXpNMjQsMzZIMjdWMzlIMjR6TTI3LDM2SDMwVjM5SDI3ek0zMCwzNkgzM1YzOUgzMHpNMzksMzZINDJWMzlIMzl6TTQyLDM2SDQ1VjM5SDQyek00OCwzNkg1MVYzOUg0OHpNNTcsMzZINjBWMzlINTd6TTYzLDM2SDY2VjM5SDYzek03MiwzNkg3NVYzOUg3MnpNNzgsMzZIODFWMzlINzh6TTgxLDM2SDg0VjM5SDgxek04NCwzNkg4N1YzOUg4NHpNODcsMzZIOTBWMzlIODd6TTkwLDM2SDkzVjM5SDkwek0xNSwzOUgxOFY0MkgxNXpNMjQsMzlIMjdWNDJIMjR6TTI3LDM5SDMwVjQySDI3ek0zMywzOUgzNlY0MkgzM3pNNDIsMzlINDVWNDJINDJ6TTUxLDM5SDU0VjQySDUxek01NCwzOUg1N1Y0Mkg1NHpNNjAsMzlINjNWNDJINjB6TTY5LDM5SDcyVjQySDY5ek03MiwzOUg3NVY0Mkg3MnpNNzUsMzlINzhWNDJINzV6TTc4LDM5SDgxVjQySDc4ek04MSwzOUg4NFY0Mkg4MXpNODQsMzlIODdWNDJIODR6TTk2LDM5SDk5VjQySDk2ek0xNSw0MkgxOFY0NUgxNXpNMTgsNDJIMjFWNDVIMTh6TTIxLDQySDI0VjQ1SDIxek0yNCw0MkgyN1Y0NUgyNHpNMjcsNDJIMzBWNDVIMjd6TTMwLDQySDMzVjQ1SDMwek0zNiw0MkgzOVY0NUgzNnpNMzksNDJINDJWNDVIMzl6TTQ4LDQySDUxVjQ1SDQ4ek01MSw0Mkg1NFY0NUg1MXpNNTQsNDJINTdWNDVINTR6TTU3LDQySDYwVjQ1SDU3ek03Miw0Mkg3NVY0NUg3MnpNODEsNDJIODRWNDVIODF6TTg0LDQySDg3VjQ1SDg0ek0xOCw0NUgyMVY0OEgxOHpNMjQsNDVIMjdWNDhIMjR6TTM2LDQ1SDM5VjQ4SDM2ek0zOSw0NUg0MlY0OEgzOXpNNDIsNDVINDVWNDhINDJ6TTQ4LDQ1SDUxVjQ4SDQ4ek01MSw0NUg1NFY0OEg1MXpNNjYsNDVINjlWNDhINjZ6TTc1LDQ1SDc4VjQ4SDc1ek04MSw0NUg4NFY0OEg4MXpNODQsNDVIODdWNDhIODR6TTg3LDQ1SDkwVjQ4SDg3ek05Myw0NUg5NlY0OEg5M3pNMTIsNDhIMTVWNTFIMTJ6TTE1LDQ4SDE4VjUxSDE1ek0zMCw0OEgzM1Y1MUgzMHpNMzYsNDhIMzlWNTFIMzZ6TTM5LDQ4SDQyVjUxSDM5ek00NSw0OEg0OFY1MUg0NXpNNDgsNDhINTFWNTFINDh6TTU0LDQ4SDU3VjUxSDU0ek01Nyw0OEg2MFY1MUg1N3pNNjAsNDhINjNWNTFINjB6TTYzLDQ4SDY2VjUxSDYzek04Nyw0OEg5MFY1MUg4N3pNOTAsNDhIOTNWNTFIOTB6TTEyLDUxSDE1VjU0SDEyek0xNSw1MUgxOFY1NEgxNXpNMzMsNTFIMzZWNTRIMzN6TTM2LDUxSDM5VjU0SDM2ek0zOSw1MUg0MlY1NEgzOXpNNDgsNTFINTFWNTRINDh6TTYwLDUxSDYzVjU0SDYwek02Myw1MUg2NlY1NEg2M3pNNjYsNTFINjlWNTRINjZ6TTY5LDUxSDcyVjU0SDY5ek03Miw1MUg3NVY1NEg3MnpNNzUsNTFINzhWNTRINzV6TTc4LDUxSDgxVjU0SDc4ek04MSw1MUg4NFY1NEg4MXpNODQsNTFIODdWNTRIODR6TTk2LDUxSDk5VjU0SDk2ek0xMiw1NEgxNVY1N0gxMnpNMTgsNTRIMjFWNTdIMTh6TTIxLDU0SDI0VjU3SDIxek0yNCw1NEgyN1Y1N0gyNHpNMzAsNTRIMzNWNTdIMzB6TTQyLDU0SDQ1VjU3SDQyek01Nyw1NEg2MFY1N0g1N3pNNjYsNTRINjlWNTdINjZ6TTc4LDU0SDgxVjU3SDc4ek04Nyw1NEg5MFY1N0g4N3pNOTAsNTRIOTNWNTdIOTB6TTE1LDU3SDE4VjYwSDE1ek0xOCw1N0gyMVY2MEgxOHpNMjEsNTdIMjRWNjBIMjF6TTI0LDU3SDI3VjYwSDI0ek0yNyw1N0gzMFY2MEgyN3pNMzMsNTdIMzZWNjBIMzN6TTM5LDU3SDQyVjYwSDM5ek00Miw1N0g0NVY2MEg0MnpNNDUsNTdINDhWNjBINDV6TTU0LDU3SDU3VjYwSDU0ek01Nyw1N0g2MFY2MEg1N3pNNjYsNTdINjlWNjBINjZ6TTcyLDU3SDc1VjYwSDcyek03NSw1N0g3OFY2MEg3NXpNNzgsNTdIODFWNjBINzh6TTg0LDU3SDg3VjYwSDg0ek05Myw1N0g5NlY2MEg5M3pNMTUsNjBIMThWNjNIMTV6TTIxLDYwSDI0VjYzSDIxek0yNCw2MEgyN1Y2M0gyNHpNMzAsNjBIMzNWNjNIMzB6TTM5LDYwSDQyVjYzSDM5ek00Miw2MEg0NVY2M0g0MnpNNDUsNjBINDhWNjNINDV6TTQ4LDYwSDUxVjYzSDQ4ek02Myw2MEg2NlY2M0g2M3pNNjksNjBINzJWNjNINjl6TTgxLDYwSDg0VjYzSDgxek04Nyw2MEg5MFY2M0g4N3pNOTAsNjBIOTNWNjNIOTB6TTEyLDYzSDE1VjY2SDEyek0xNSw2M0gxOFY2NkgxNXpNMTgsNjNIMjFWNjZIMTh6TTI0LDYzSDI3VjY2SDI0ek0zOSw2M0g0MlY2NkgzOXpNNDIsNjNINDVWNjZINDJ6TTQ1LDYzSDQ4VjY2SDQ1ek01MSw2M0g1NFY2Nkg1MXpNNTQsNjNINTdWNjZINTR6TTYwLDYzSDYzVjY2SDYwek02OSw2M0g3MlY2Nkg2OXpNNzIsNjNINzVWNjZINzJ6TTc1LDYzSDc4VjY2SDc1ek03OCw2M0g4MVY2Nkg3OHpNODEsNjNIODRWNjZIODF6TTg0LDYzSDg3VjY2SDg0ek05MCw2M0g5M1Y2Nkg5MHpNOTYsNjNIOTlWNjZIOTZ6TTEyLDY2SDE1VjY5SDEyek0xOCw2NkgyMVY2OUgxOHpNMjQsNjZIMjdWNjlIMjR6TTI3LDY2SDMwVjY5SDI3ek0zMCw2NkgzM1Y2OUgzMHpNMzMsNjZIMzZWNjlIMzN6TTQ1LDY2SDQ4VjY5SDQ1ek01MSw2Nkg1NFY2OUg1MXpNNTQsNjZINTdWNjlINTR6TTU3LDY2SDYwVjY5SDU3ek02MCw2Nkg2M1Y2OUg2MHpNNzIsNjZINzVWNjlINzJ6TTc1LDY2SDc4VjY5SDc1ek03OCw2Nkg4MVY2OUg3OHpNODQsNjZIODdWNjlIODR6TTkwLDY2SDkzVjY5SDkwek0xMiw2OUgxNVY3MkgxMnpNMjQsNjlIMjdWNzJIMjR6TTM5LDY5SDQyVjcySDM5ek00NSw2OUg0OFY3Mkg0NXpNNDgsNjlINTFWNzJINDh6TTUxLDY5SDU0VjcySDUxek02MCw2OUg2M1Y3Mkg2MHpNNjksNjlINzJWNzJINjl6TTgxLDY5SDg0VjcySDgxek04NCw2OUg4N1Y3Mkg4NHpNOTMsNjlIOTZWNzJIOTN6TTEyLDcySDE1Vjc1SDEyek0xOCw3MkgyMVY3NUgxOHpNMjEsNzJIMjRWNzVIMjF6TTI3LDcySDMwVjc1SDI3ek0zMCw3MkgzM1Y3NUgzMHpNMzMsNzJIMzZWNzVIMzN6TTQ1LDcySDQ4Vjc1SDQ1ek00OCw3Mkg1MVY3NUg0OHpNNTQsNzJINTdWNzVINTR6TTYzLDcySDY2Vjc1SDYzek03Miw3Mkg3NVY3NUg3MnpNNzUsNzJINzhWNzVINzV6TTc4LDcySDgxVjc1SDc4ek04MSw3Mkg4NFY3NUg4MXpNODQsNzJIODdWNzVIODR6TTkwLDcySDkzVjc1SDkwek05Myw3Mkg5NlY3NUg5M3pNOTYsNzJIOTlWNzVIOTZ6TTM2LDc1SDM5Vjc4SDM2ek00Miw3NUg0NVY3OEg0MnpNNDUsNzVINDhWNzhINDV6TTQ4LDc1SDUxVjc4SDQ4ek02Niw3NUg2OVY3OEg2NnpNNjksNzVINzJWNzhINjl6TTcyLDc1SDc1Vjc4SDcyek04NCw3NUg4N1Y3OEg4NHpNODcsNzVIOTBWNzhIODd6TTkwLDc1SDkzVjc4SDkwek05Myw3NUg5NlY3OEg5M3pNOTYsNzVIOTlWNzhIOTZ6TTEyLDc4SDE1VjgxSDEyek0xNSw3OEgxOFY4MUgxNXpNMTgsNzhIMjFWODFIMTh6TTIxLDc4SDI0VjgxSDIxek0yNCw3OEgyN1Y4MUgyNHpNMjcsNzhIMzBWODFIMjd6TTMwLDc4SDMzVjgxSDMwek0zOSw3OEg0MlY4MUgzOXpNNDIsNzhINDVWODFINDJ6TTQ1LDc4SDQ4VjgxSDQ1ek00OCw3OEg1MVY4MUg0OHpNNTcsNzhINjBWODFINTd6TTYwLDc4SDYzVjgxSDYwek02Myw3OEg2NlY4MUg2M3pNNjYsNzhINjlWODFINjZ6TTY5LDc4SDcyVjgxSDY5ek03Miw3OEg3NVY4MUg3MnpNNzgsNzhIODFWODFINzh6TTg0LDc4SDg3VjgxSDg0ek04Nyw3OEg5MFY4MUg4N3pNOTAsNzhIOTNWODFIOTB6TTEyLDgxSDE1Vjg0SDEyek0zMCw4MUgzM1Y4NEgzMHpNMzYsODFIMzlWODRIMzZ6TTM5LDgxSDQyVjg0SDM5ek00Miw4MUg0NVY4NEg0MnpNNTQsODFINTdWODRINTR6TTYwLDgxSDYzVjg0SDYwek02Niw4MUg2OVY4NEg2NnpNNjksODFINzJWODRINjl6TTcyLDgxSDc1Vjg0SDcyek04NCw4MUg4N1Y4NEg4NHpNOTMsODFIOTZWODRIOTN6TTEyLDg0SDE1Vjg3SDEyek0xOCw4NEgyMVY4N0gxOHpNMjEsODRIMjRWODdIMjF6TTI0LDg0SDI3Vjg3SDI0ek0zMCw4NEgzM1Y4N0gzMHpNMzYsODRIMzlWODdIMzZ6TTQyLDg0SDQ1Vjg3SDQyek02Myw4NEg2NlY4N0g2M3pNNjYsODRINjlWODdINjZ6TTcyLDg0SDc1Vjg3SDcyek03NSw4NEg3OFY4N0g3NXpNNzgsODRIODFWODdINzh6TTgxLDg0SDg0Vjg3SDgxek04NCw4NEg4N1Y4N0g4NHpNOTAsODRIOTNWODdIOTB6TTEyLDg3SDE1VjkwSDEyek0xOCw4N0gyMVY5MEgxOHpNMjEsODdIMjRWOTBIMjF6TTI0LDg3SDI3VjkwSDI0ek0zMCw4N0gzM1Y5MEgzMHpNMzYsODdIMzlWOTBIMzZ6TTM5LDg3SDQyVjkwSDM5ek00Miw4N0g0NVY5MEg0MnpNNTQsODdINTdWOTBINTR6TTYwLDg3SDYzVjkwSDYwek02Myw4N0g2NlY5MEg2M3pNNjYsODdINjlWOTBINjZ6TTY5LDg3SDcyVjkwSDY5ek04MSw4N0g4NFY5MEg4MXpNODcsODdIOTBWOTBIODd6TTkwLDg3SDkzVjkwSDkwek05Myw4N0g5NlY5MEg5M3pNOTYsODdIOTlWOTBIOTZ6TTEyLDkwSDE1VjkzSDEyek0xOCw5MEgyMVY5M0gxOHpNMjEsOTBIMjRWOTNIMjF6TTI0LDkwSDI3VjkzSDI0ek0zMCw5MEgzM1Y5M0gzMHpNMzYsOTBIMzlWOTNIMzZ6TTM5LDkwSDQyVjkzSDM5ek00Miw5MEg0NVY5M0g0MnpNNDUsOTBINDhWOTNINDV6TTQ4LDkwSDUxVjkzSDQ4ek01MSw5MEg1NFY5M0g1MXpNNTQsOTBINTdWOTNINTR6TTU3LDkwSDYwVjkzSDU3ek02MCw5MEg2M1Y5M0g2MHpNNjMsOTBINjZWOTNINjN6TTY5LDkwSDcyVjkzSDY5ek03OCw5MEg4MVY5M0g3OHpNODEsOTBIODRWOTNIODF6TTg0LDkwSDg3VjkzSDg0ek04Nyw5MEg5MFY5M0g4N3pNOTAsOTBIOTNWOTNIOTB6TTkzLDkwSDk2VjkzSDkzek0xMiw5M0gxNVY5NkgxMnpNMzAsOTNIMzNWOTZIMzB6TTM5LDkzSDQyVjk2SDM5ek00OCw5M0g1MVY5Nkg0OHpNNTcsOTNINjBWOTZINTd6TTY2LDkzSDY5Vjk2SDY2ek03Miw5M0g3NVY5Nkg3MnpNODEsOTNIODRWOTZIODF6TTg3LDkzSDkwVjk2SDg3ek05Myw5M0g5NlY5Nkg5M3pNMTIsOTZIMTVWOTlIMTJ6TTE1LDk2SDE4Vjk5SDE1ek0xOCw5NkgyMVY5OUgxOHpNMjEsOTZIMjRWOTlIMjF6TTI0LDk2SDI3Vjk5SDI0ek0yNyw5NkgzMFY5OUgyN3pNMzAsOTZIMzNWOTlIMzB6TTM2LDk2SDM5Vjk5SDM2ek0zOSw5Nkg0MlY5OUgzOXpNNDIsOTZINDVWOTlINDJ6TTQ1LDk2SDQ4Vjk5SDQ1ek01NCw5Nkg1N1Y5OUg1NHpNNjMsOTZINjZWOTlINjN6TTY5LDk2SDcyVjk5SDY5ek03NSw5Nkg3OFY5OUg3NXpNNzgsOTZIODFWOTlINzh6TTg0LDk2SDg3Vjk5SDg0ek04Nyw5Nkg5MFY5OUg4N3pNOTAsOTZIOTNWOTlIOTB6IiBmaWxsPSIjMDAwMDAwIiBmaWxsLW9wYWNpdHk9IjEiIGZpbGwtcnVsZT0ibm9uemVybyIgc3Ryb2tlPSJub25lIi8+PC9zdmc+"
+        alt="QR kód s odkazem na hru"
+      />
+      <form method="dialog"><button>Zavřít</button></form>
+    </dialog>
+    <script>
+      function getRandomArrayItem(array) {
+        return array[Math.floor(Math.random() * array.length)]
+      }
+
+      const names = [
+          'Stát',
+          'Město',
+          'Jméno',
+          'Zvíře',
+          'Jídlo',
+          'Rostlina',
+          'Věc',
+        ],
+        KEY = 'smj-v1'
+      const empty = () => ({
+        words: names.map(() => ''),
+        marks: names.map(() => null),
+        rounds: [],
+      })
+      let s = empty()
+      // starší uložená hra: body převést, 0 znamenala nevybráno
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY))
+        if (d && d.rounds)
+          s = {
+            words: d.words,
+            rounds: d.rounds,
+            marks: d.marks || d.pts.map((x) => x || null),
+          }
+      } catch (e) {}
+      const $ = (id) => document.getElementById(id),
+        sum = (a) => a.reduce((x, y) => x + y, 0)
+      const save = () => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(s))
+        } catch (e) {}
+      }
+
+      $('cats').innerHTML = names
+        .map(
+          (
+            n,
+            i,
+          ) => `<div class="cat"><label for="w${i}"><span aria-hidden="true">${
+            {
+              Stát: getRandomArrayItem(['🌍', '🌎', '🌏', '🗺', '🧭']),
+              Město: getRandomArrayItem(['🏠', '🏙', '⛺', '🌆', '🌉', '🏘']),
+              Jméno: getRandomArrayItem(['😀', '🤮', '🤢', '😵', '😵‍💫']),
+              Zvíře: getRandomArrayItem([
+                '🦄',
+                '🦓',
+                '🐩',
+                '🐷',
+                '🐹',
+                '🐼',
+                '🐧',
+              ]),
+              Jídlo: getRandomArrayItem(['🍽️', '🍌', '🍎', '🍔', '🍕', '🍦']),
+              Rostlina: getRandomArrayItem(['🌻', '🪴', '🌵', '🍄', '🌲']),
+              Věc: getRandomArrayItem(['🚽', '🧻', '👓', '🧦', '🧢', '💩']),
+            }[n]
+          }</span> ${n}</label>
+<input id="w${i}" name="w${i}"
+    type="search"
+    autocorrect="off"
+    autocapitalize="off"
+    spellcheck="false"
+    autocomplete="off" enterkeyhint="${i < 6 ? 'next' : 'done'}">
+<div class="pts" role="group" aria-label="Body: ${n}">${[0, 5, 10, 20].map((p) => `<button type="button" data-i="${i}" data-p="${p}">${p}</button>`).join('')}</div></div>`,
+        )
+        .join('')
+      const inputs = [...document.querySelectorAll('input')]
+      function draw() {
+        inputs.forEach((el, i) => (el.value = s.words[i]))
+        document
+          .querySelectorAll('[data-p]')
+          .forEach((b) =>
+            b.setAttribute(
+              'aria-pressed',
+              s.marks[b.dataset.i] === +b.dataset.p,
+            ),
+          )
+        $('round').innerHTML =
+          `Kolo #${s.rounds.length + 1}: <b>${sum(s.marks)}</b>`
+        $('total').textContent = Intl.NumberFormat().format(
+          sum(s.rounds) + sum(s.marks),
+        )
+        $('history').innerHTML = s.rounds
+          .map((r) => `<li>${r} bodů</li>`)
+          .join('')
+      }
+      inputs.forEach((el, i) => {
+        el.oninput = () => {
+          s.words[i] = el.value
+          save()
+        }
+        el.onkeydown = (e) => {
+          if (e.key !== 'Enter' && e.keyCode !== 13) return
+          e.preventDefault()
+          inputs[i + 1] ? inputs[i + 1].focus() : el.blur()
+        }
+      })
+      $('cats').onclick = (e) => {
+        const b = e.target.closest('[data-p]')
+        if (!b) return
+        const i = b.dataset.i,
+          p = +b.dataset.p
+        s.marks[i] = s.marks[i] === p ? null : p
+        save()
+        draw()
+      }
+      $('next').onclick = () => {
+        if (!s.words.some((w) => w.trim()) && s.marks.every((m) => m === null))
+          return
+        s = { ...empty(), rounds: [...s.rounds, sum(s.marks)] }
+        save()
+        draw()
+        scrollTo(0, 0)
+      }
+      let armed
+      const disarm = () => {
+        clearTimeout(armed)
+        armed = 0
+        $('reset').textContent = 'Začít novou hru'
+      }
+      $('reset').onclick = () => {
+        if (!armed) {
+          $('reset').textContent = 'Klepněte znovu a body se smažou'
+          armed = setTimeout(disarm, 3000)
+          return
+        }
+        disarm()
+        s = empty()
+        save()
+        draw()
+        scrollTo(0, 0)
+      }
+      $('qr').onclick = () => $('share').showModal()
+      draw()
+      if ('serviceWorker' in navigator)
+        navigator.serviceWorker.register('sw.js')
+    </script>
+  </body>
+</html>
