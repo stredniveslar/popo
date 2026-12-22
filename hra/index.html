@@ -128,15 +128,10 @@
         justify-content: space-between;
       }
       #next {
-        color: white;
+        color: #fff;
         border-radius: 5px;
-        background: #6bfb3f;
+        background: #666;
         text-shadow: #000 1px 1px 0;
-        background: radial-gradient(
-          circle,
-          rgba(107, 251, 63, 1) 0%,
-          rgba(252, 228, 70, 1) 100%
-        );
         padding: 0 16px;
       }
       details {
@@ -299,8 +294,8 @@
             i,
           ) => `<div class="cat"><label for="w${i}"><span aria-hidden="true">${
             {
-              Stát: getRandomArrayItem(['🌍', '🌎', '🌏', '🗺', '🧭']),
-              Město: getRandomArrayItem(['🏠', '🏙', '⛺', '🌆', '🌉', '🏘']),
+              Stát: getRandomArrayItem(['🌍', '🌎', '🌏', '🧭']),
+              Město: getRandomArrayItem(['🏠', '⛺', '🌆', '🌉']),
               Jméno: getRandomArrayItem(['😀', '🤮', '🤢', '😵', '😵‍💫']),
               Zvíře: getRandomArrayItem([
                 '🦄',
@@ -366,8 +361,6 @@
         draw()
       }
       $('next').onclick = () => {
-        if (!s.words.some((w) => w.trim()) && s.marks.every((m) => m === null))
-          return
         s = { ...empty(), rounds: [...s.rounds, sum(s.marks)] }
         save()
         draw()
