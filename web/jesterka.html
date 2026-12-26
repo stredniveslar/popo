@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <title>Omalovánka</title>
+<link rel="manifest" href="./jesterka.webmanifest" />
+<meta name="theme-color" content="#fab505" />
+<link rel="icon" href="./jesterka-192.png" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
@@ -395,6 +398,16 @@
         setTimeout(layout, 150),
       )
       layout()
+
+      /* --- Offline a instalace --- */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          // scope jen na tuto stránku, ostatní stránky ve složce neovlivní
+          navigator.serviceWorker
+            .register('./jesterka-sw.js', { scope: './jesterka.html' })
+            .catch((err) => console.warn('Service worker:', err))
+        })
+      }
     </script>
   </body>
 </html>
